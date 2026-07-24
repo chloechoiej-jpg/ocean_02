@@ -1,17 +1,27 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<base target="_top">
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정답 보드판 · 영어 조별 퀴즈</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --board:#123a33; --board-deep:#0c2a25; --board-line:rgba(244,246,241,.14);
-    --chalk:#f4f6f1; --paper:#fbfaf6; --paper-edge:#e6e2d6; --ink:#16211f;
-    --slate:#6e7e79; --marigold:#f0b429; --coral:#e2583e; --mint:#3fae8c;
-    --radius:14px; --shadow:0 18px 34px -18px rgba(6,26,22,.75);
+    --board:#123a33;
+    --board-deep:#0c2a25;
+    --board-line:rgba(244,246,241,.14);
+    --chalk:#f4f6f1;
+    --paper:#fbfaf6;
+    --paper-edge:#e6e2d6;
+    --ink:#16211f;
+    --slate:#6e7e79;
+    --marigold:#f0b429;
+    --coral:#e2583e;
+    --mint:#3fae8c;
+    --radius:14px;
+    --shadow:0 18px 34px -18px rgba(6,26,22,.75);
     --kr:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
     --display:"Black Han Sans","IBM Plex Sans KR",sans-serif;
     --en:"Bricolage Grotesque","IBM Plex Sans KR",sans-serif;
@@ -19,54 +29,76 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
-  body{font-family:var(--kr);color:var(--chalk);min-height:100vh;-webkit-font-smoothing:antialiased;
-    background:radial-gradient(120% 80% at 15% 0%, #1a4d43 0%, transparent 60%),
-               radial-gradient(100% 70% at 90% 100%, #164a3f 0%, transparent 55%), var(--board);}
-  body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
-    background-image:linear-gradient(var(--board-line) 1px, transparent 1px);background-size:100% 42px;
-    -webkit-mask-image:linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
-    mask-image:linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);}
-  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px 18px 126px}
+  body{
+    font-family:var(--kr);
+    color:var(--chalk);
+    background:
+      radial-gradient(120% 80% at 15% 0%, #1a4d43 0%, transparent 60%),
+      radial-gradient(100% 70% at 90% 100%, #164a3f 0%, transparent 55%),
+      var(--board);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+    background-image:
+      linear-gradient(var(--board-line) 1px, transparent 1px);
+    background-size:100% 42px;
+    mask-image:linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+  }
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px 18px 120px}
 
+  /* ── 상단 ── */
   .topbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;
     padding-bottom:16px;border-bottom:2px solid var(--board-line);margin-bottom:22px}
   .brand{display:flex;align-items:baseline;gap:12px}
-  .brand h1{font-family:var(--display);font-size:clamp(21px,3.4vw,31px);margin:0;letter-spacing:.02em}
-  .brand span{font-family:var(--en);font-size:12px;color:var(--marigold);letter-spacing:.14em;text-transform:uppercase}
+  .brand h1{font-family:var(--display);font-size:clamp(22px,3.4vw,32px);margin:0;letter-spacing:.02em}
+  .brand span{font-family:var(--en);font-size:13px;color:var(--marigold);letter-spacing:.14em;text-transform:uppercase}
   .roundchip{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;
     background:rgba(244,246,241,.08);border:1px solid var(--board-line);border-radius:999px;padding:7px 14px}
   .roundchip b{font-family:var(--display);font-size:17px;color:var(--marigold);font-weight:400}
-  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--mint);animation:pulse 1.8s infinite}
-  .live-dot.off{background:var(--coral);animation:none}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
 
-  .screen{display:none;animation:rise .3s ease both}
+  /* ── 공통 ── */
+  .screen{display:none;animation:rise .35s ease both}
   .screen.on{display:block}
-  @keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   .panel{background:rgba(6,26,22,.42);border:1px solid var(--board-line);border-radius:var(--radius);padding:22px}
   .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--marigold);text-transform:uppercase;margin:0 0 6px}
-  h2.sec{font-family:var(--display);font-weight:400;font-size:25px;margin:0 0 18px;letter-spacing:.01em}
+  h2.sec{font-family:var(--display);font-weight:400;font-size:26px;margin:0 0 18px;letter-spacing:.01em}
   label.field{display:block;font-size:13px;color:#bfd0cb;margin-bottom:6px}
-  input[type=text],input[type=number],input[type=password],textarea{width:100%;font-family:var(--kr);font-size:16px;
-    color:var(--ink);background:var(--paper);border:2px solid transparent;border-radius:10px;padding:11px 13px}
-  input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
-  .btn{font-family:var(--kr);font-weight:600;font-size:15px;border:none;border-radius:11px;padding:12px 20px;
-    cursor:pointer;transition:transform .12s ease,filter .12s ease}
+  input[type=text],input[type=number],textarea,select{
+    width:100%;font-family:var(--kr);font-size:16px;color:var(--ink);background:var(--paper);
+    border:2px solid transparent;border-radius:10px;padding:11px 13px}
+  input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{
+    outline:3px solid var(--marigold);outline-offset:2px}
+  .btn{font-family:var(--kr);font-weight:600;font-size:15px;border:none;border-radius:11px;
+    padding:12px 20px;cursor:pointer;transition:transform .12s ease,filter .12s ease}
   .btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
   .btn:disabled{opacity:.35;cursor:not-allowed;transform:none;filter:none}
   .btn-primary{background:var(--marigold);color:#2a1d00}
   .btn-ghost{background:transparent;color:var(--chalk);border:2px solid var(--board-line)}
+  .btn-mint{background:var(--mint);color:#04241b}
+  .btn-coral{background:var(--coral);color:#2a0800}
   .btn-sm{padding:8px 13px;font-size:13px;border-radius:9px}
   .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
   .hint{font-size:13px;color:#9db3ad;line-height:1.6}
 
+  /* ── 개인정보 안내 배너 ── */
+  .privacy{background:rgba(240,180,41,.08);border:1px solid rgba(240,180,41,.4);
+    border-radius:var(--radius);padding:16px 18px;margin-bottom:22px}
+  .privacy .eyebrow{color:var(--marigold)}
+  .privacy ul{margin:6px 0 0;padding-left:18px}
+  .privacy li{font-size:13px;color:#d7e4e0;line-height:1.7}
+  .privacy b{color:var(--chalk)}
+
+  /* ── 설정 화면 ── */
   .setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
   .grouplist{display:grid;gap:9px;margin-bottom:14px}
   .grouprow{display:flex;gap:9px;align-items:center}
   .grouprow .num{font-family:var(--mono);font-size:12px;color:var(--marigold);width:26px;flex:none}
   .grouprow .del{background:none;border:none;color:#8fa5a0;font-size:19px;cursor:pointer;line-height:1;padding:4px 8px}
   .grouprow .del:hover{color:var(--coral)}
-  .pointgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+  .pointgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
   .pointcell{background:rgba(244,246,241,.06);border:1px solid var(--board-line);border-radius:10px;padding:9px}
   .pointcell span{display:block;font-family:var(--mono);font-size:11px;color:var(--marigold);margin-bottom:5px}
   .pointcell input{padding:7px 9px;font-family:var(--mono);text-align:center}
@@ -76,88 +108,72 @@
   .radio b{display:block;font-size:14px;margin-bottom:3px}
   .radio small{color:#9db3ad;font-size:12.5px;line-height:1.5}
 
-  .nextq{background:rgba(6,26,22,.5);border:1px solid var(--board-line);border-left:5px solid var(--marigold);
-    border-radius:var(--radius);padding:18px 20px;margin-bottom:18px}
-  .nextq .qtext{font-family:var(--en);font-weight:800;font-size:clamp(18px,2.6vw,25px);line-height:1.32;
-    margin:2px 0 8px;word-break:break-word}
-  .nextq .akey{font-family:var(--mono);font-size:13px;color:var(--mint);margin:0 0 14px}
-  .nextq select{font-family:var(--kr);font-size:14px;color:var(--ink);background:var(--paper);
-    border:2px solid transparent;border-radius:9px;padding:8px 10px;max-width:100%}
-  .bank-empty{font-size:14px;color:#9db3ad;line-height:1.6}
-
-  /* ── 문제 관리 ── */
-  .qitem{background:rgba(6,26,22,.42);border:1px solid var(--board-line);border-left:4px solid var(--marigold);
-    border-radius:var(--radius);padding:16px 18px;margin-bottom:12px}
-  .qitem-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-  .qitem-head .qnum{font-family:var(--mono);font-size:12px;color:var(--marigold);flex:1}
-  .qitem-head button{background:none;border:1px solid var(--board-line);color:#9db3ad;border-radius:8px;
-    width:30px;height:28px;font-size:13px;cursor:pointer;line-height:1}
-  .qitem-head button:hover{color:var(--chalk);border-color:#9db3ad}
-  .qitem-head button.rm:hover{color:var(--coral);border-color:var(--coral)}
-  .qitem .qfield{display:flex;gap:10px;align-items:center;margin-bottom:8px}
-  .qitem .qfield .tag{font-family:var(--mono);font-size:11px;color:#9db3ad;width:34px;flex:none;text-align:right}
-  .qitem input[type=text]{font-size:15px;padding:9px 11px}
-  .qmedia{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:10px;
-    padding-top:10px;border-top:1px dashed var(--board-line)}
-  .qmedia .btn{font-size:13px;padding:7px 12px}
-  .qmedia .fname{font-family:var(--mono);font-size:12px;color:var(--mint);
-    max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .qthumb{width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--board-line);background:#0c2a25}
-  .media-box{margin:0 0 16px}
-  .media-box img{max-width:100%;max-height:340px;border-radius:12px;border:2px solid var(--board-line);display:block}
-  .media-box audio{width:100%;max-width:460px;margin-top:4px}
-  .media-loading{font-family:var(--mono);font-size:12px;color:#9db3ad}
-  .gv-card .media-box img{border-color:var(--paper-edge);max-height:260px}
-
+  /* ── 문제 바 ── */
   .qbar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
-  .qbar .grow{flex:1 1 320px}
-  .question-live{font-family:var(--en);font-size:clamp(19px,3vw,29px);font-weight:800;line-height:1.3;margin:0 0 4px;word-break:break-word}
-  .status-strip{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-radius:12px;
-    background:rgba(6,26,22,.45);border:1px solid var(--board-line);margin-bottom:18px}
+  .qbar .grow{flex:1 1 340px}
+  .question-live{font-family:var(--en);font-size:clamp(20px,3vw,30px);font-weight:800;line-height:1.3;
+    color:var(--chalk);margin:0 0 4px;word-break:break-word}
+  .status-strip{display:flex;gap:16px;align-items:center;flex-wrap:wrap;
+    padding:12px 16px;border-radius:12px;background:rgba(6,26,22,.45);
+    border:1px solid var(--board-line);margin-bottom:18px}
   .timer{font-family:var(--mono);font-size:22px;font-weight:600;color:var(--marigold);letter-spacing:.04em}
   .timer.warn{color:var(--coral);animation:beat 1s ease-in-out infinite}
   .timer.over{color:var(--coral);animation:none}
-  @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+  @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
   .status-strip .lbl{font-size:13px;color:#9db3ad}
   .status-strip .count{font-family:var(--mono);font-size:15px}
 
-  .board-split{display:grid;grid-template-columns:1fr 268px;gap:22px;align-items:start}
-  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(208px,1fr));gap:16px}
-  .card{perspective:1200px;height:212px}
-  .card-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;
-    transition:transform .62s cubic-bezier(.4,.05,.2,1)}
+  /* ── 카드 그리드 ── */
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:16px}
+  .card{perspective:1200px;height:214px}
+  .card-inner{position:relative;width:100%;height:100%;transition:transform .62s cubic-bezier(.4,.05,.2,1);
+    transform-style:preserve-3d}
   .card.flipped .card-inner{transform:rotateY(180deg)}
-  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);padding:15px;
-    display:flex;flex-direction:column;overflow:hidden}
-  .face-back{background:repeating-linear-gradient(135deg, rgba(244,246,241,.05) 0 10px, transparent 10px 20px),var(--board-deep);
-    border:2px dashed rgba(244,246,241,.22);align-items:center;justify-content:center;text-align:center;gap:9px}
+  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);
+    padding:15px;display:flex;flex-direction:column;overflow:hidden}
+  /* 카드 뒷면(대기/제출완료) */
+  .face-back{
+    background:
+      repeating-linear-gradient(135deg, rgba(244,246,241,.05) 0 10px, transparent 10px 20px),
+      var(--board-deep);
+    border:2px dashed rgba(244,246,241,.22);
+    align-items:center;justify-content:center;text-align:center;gap:9px;cursor:pointer}
   .card.submitted .face-back{border-style:solid;border-color:var(--marigold);
     background:repeating-linear-gradient(135deg, rgba(240,180,41,.1) 0 10px, transparent 10px 20px),var(--board-deep)}
-  .face-back .gname{font-family:var(--display);font-weight:400;font-size:20px}
+  .card.locked .face-back{cursor:default}
+  .face-back .gname{font-family:var(--display);font-weight:400;font-size:21px;letter-spacing:.02em}
   .face-back .state{font-size:13px;color:#9db3ad}
   .card.submitted .face-back .state{color:var(--marigold);font-weight:600}
-  .order-badge{font-family:var(--display);font-weight:400;font-size:39px;line-height:1;color:var(--marigold)}
+  .order-badge{font-family:var(--display);font-weight:400;font-size:40px;line-height:1;color:var(--marigold)}
   .order-badge sub{font-family:var(--kr);font-size:13px;font-weight:600;vertical-align:baseline}
   .elapsed{font-family:var(--mono);font-size:12px;color:#8fa5a0}
+  .clear-x{position:absolute;top:7px;right:9px;background:none;border:none;color:#7d938e;
+    font-size:17px;cursor:pointer;line-height:1;padding:3px 6px}
+  .clear-x:hover{color:var(--coral)}
+  /* 카드 앞면(정답 공개) */
   .face-front{transform:rotateY(180deg);background:var(--paper);color:var(--ink);
     border:2px solid var(--paper-edge);box-shadow:var(--shadow)}
-  .fhead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;
-    border-bottom:1.5px solid var(--paper-edge);margin-bottom:10px}
-  .fhead .gname{font-family:var(--display);font-weight:400;font-size:17px}
-  .rank-pill{font-family:var(--mono);font-size:11.5px;font-weight:600;background:var(--marigold);color:#2a1d00;
-    border-radius:999px;padding:3px 9px;white-space:nowrap}
-  .rank-pill.none{background:#dfdcd2;color:var(--slate)}
-  .answer{font-family:var(--en);font-weight:600;font-size:19px;line-height:1.3;flex:1;overflow:auto;word-break:break-word}
+  .fhead{display:flex;justify-content:space-between;align-items:center;gap:8px;
+    padding-bottom:8px;border-bottom:1.5px solid var(--paper-edge);margin-bottom:10px}
+  .fhead .gname{font-family:var(--display);font-weight:400;font-size:17px;color:var(--ink)}
+  .rank-pill{font-family:var(--mono);font-size:11.5px;font-weight:600;background:var(--marigold);
+    color:#2a1d00;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .rank-pill.none{background:#dfdcd2;color:#6e7e79}
+  .answer{font-family:var(--en);font-weight:600;font-size:20px;line-height:1.3;flex:1;
+    overflow:auto;word-break:break-word;color:var(--ink)}
   .answer.empty{font-family:var(--kr);font-size:14px;color:var(--slate);font-weight:400}
   .ffoot{display:flex;align-items:center;gap:7px;margin-top:10px}
-  .mark{border:2px solid var(--paper-edge);background:#fff;color:var(--slate);font-family:var(--mono);
-    font-weight:600;font-size:15px;width:38px;height:34px;border-radius:9px;cursor:pointer}
+  .mark{border:2px solid var(--paper-edge);background:#fff;color:var(--slate);
+    font-family:var(--mono);font-weight:600;font-size:15px;width:38px;height:34px;border-radius:9px;cursor:pointer}
+  .mark:hover{border-color:var(--slate)}
   .mark.on-o{background:var(--mint);border-color:var(--mint);color:#04241b}
-  .mark.on-x{background:var(--coral);border-color:var(--coral);color:#fff}
+  .mark.on-x{background:var(--coral);border-color:var(--coral);color:#2a0800}
   .pt-input{margin-left:auto;width:64px;font-family:var(--mono);font-weight:600;text-align:center;
     padding:6px 4px;border:2px solid var(--paper-edge);border-radius:9px}
   .pt-label{font-size:12px;color:var(--slate)}
 
+  /* ── 점수판 ── */
+  .board-split{display:grid;grid-template-columns:1fr 268px;gap:22px;align-items:start}
   .rail{position:sticky;top:18px;background:rgba(6,26,22,.5);border:1px solid var(--board-line);
     border-radius:var(--radius);padding:16px}
   .rail h3{font-family:var(--display);font-weight:400;font-size:18px;margin:0 0 12px}
@@ -167,11 +183,9 @@
   .rank-row .nm{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .rank-row .sc{font-family:var(--mono);font-weight:600;font-size:16px}
   .rank-row .delta{font-family:var(--mono);font-size:12px;color:var(--mint)}
-  .linkbox{margin-top:16px;padding-top:14px;border-top:1px dashed var(--board-line)}
-  .linkrow{display:flex;gap:8px;align-items:center;margin-bottom:7px}
-  .linkrow .nm{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-  .podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:16px;margin-bottom:26px}
+  /* ── 결과 화면 ── */
+  .podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:26px}
   .pod{background:var(--paper);color:var(--ink);border-radius:var(--radius);padding:20px;text-align:center;
     box-shadow:var(--shadow);border-top:7px solid var(--paper-edge)}
   .pod.p1{border-top-color:var(--marigold)}
@@ -179,44 +193,69 @@
   .pod.p3{border-top-color:#c98b52}
   .pod .medal{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--slate)}
   .pod .nm{font-family:var(--display);font-weight:400;font-size:22px;margin:6px 0}
-  .pod .sc{font-family:var(--display);font-weight:400;font-size:41px;line-height:1;color:var(--board)}
+  .pod .sc{font-family:var(--display);font-weight:400;font-size:42px;line-height:1;color:var(--board)}
   .pod .sc small{font-family:var(--kr);font-size:14px;font-weight:600}
   .tablewrap{overflow-x:auto;background:rgba(6,26,22,.4);border:1px solid var(--board-line);border-radius:var(--radius)}
   table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
   th,td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--board-line);white-space:nowrap}
   th{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--marigold)}
-  td.ans{font-family:var(--en);font-weight:600;white-space:normal;min-width:170px}
+  td.ans{font-family:var(--en);font-weight:600;white-space:normal;min-width:180px}
   td.num{font-family:var(--mono);text-align:right}
+  tr.total-row td{border-top:2px solid var(--marigold);font-weight:700;background:rgba(240,180,41,.08)}
   .ox{font-family:var(--mono);font-weight:600}
   .ox.o{color:var(--mint)} .ox.x{color:var(--coral)} .ox.n{color:#7d938e}
 
+  /* ── 하단 액션 바 ── */
   .tray{position:fixed;left:0;right:0;bottom:0;z-index:20;
     background:linear-gradient(to top,var(--board-deep) 62%,rgba(12,42,37,.86));
     border-top:3px solid rgba(240,180,41,.35);padding:13px 18px}
   .tray-in{max-width:1180px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
   .tray .msg{font-size:13px;color:#9db3ad;flex:1 1 200px}
 
-  .pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  /* ── 제출 모달 ── */
+  .modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+    background:rgba(5,20,17,.86);padding:20px}
+  .modal.on{display:flex}
+  .sheet{background:var(--paper);color:var(--ink);border-radius:18px;padding:26px;width:min(520px,100%);
+    box-shadow:0 40px 70px -30px #000}
+  .sheet .who{font-family:var(--display);font-weight:400;font-size:27px;margin:0 0 4px}
+  .sheet .q{font-family:var(--en);font-weight:600;font-size:16px;color:var(--slate);margin:0 0 16px;line-height:1.4}
+  .sheet textarea{font-family:var(--en);font-weight:600;font-size:21px;min-height:96px;resize:vertical;
+    border-color:var(--paper-edge)}
+  .sheet .note{font-size:12.5px;color:var(--slate);margin:9px 0 18px}
+  .sheet .note.warn{color:#a8452f;background:#fbeee9;border:1px solid #f0c9bd;border-radius:9px;padding:9px 12px}
+  .sheet .acts{display:flex;gap:10px;justify-content:flex-end}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(14px);z-index:70;
+    background:var(--marigold);color:#2a1d00;font-weight:600;font-size:14px;padding:11px 20px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:opacity .22s,transform .22s}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ── 조별 화면 ── */
+  .gv-top{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+  .pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
   .pickbtn{font-family:var(--display);font-weight:400;font-size:22px;color:var(--ink);background:var(--paper);
     border:2px solid var(--paper-edge);border-radius:var(--radius);padding:28px 14px;cursor:pointer;
     box-shadow:var(--shadow);transition:transform .12s ease}
   .pickbtn:hover{transform:translateY(-3px)}
-  .gv-card{background:var(--paper);color:var(--ink);border-radius:18px;padding:26px;box-shadow:var(--shadow);
-    max-width:640px;margin:0 auto}
-  .gv-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding-bottom:14px;
-    border-bottom:2px solid var(--paper-edge);margin-bottom:18px}
-  .gv-head .nm{font-family:var(--display);font-weight:400;font-size:29px}
+  .gv-card{background:var(--paper);color:var(--ink);border-radius:18px;padding:26px;
+    box-shadow:var(--shadow);max-width:660px;margin:0 auto}
+  .gv-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;
+    padding-bottom:14px;border-bottom:2px solid var(--paper-edge);margin-bottom:18px}
+  .gv-head .nm{font-family:var(--display);font-weight:400;font-size:30px}
   .gv-head .sc{font-family:var(--mono);font-size:13px;color:var(--slate)}
-  .gv-head .sc b{font-family:var(--display);font-weight:400;font-size:29px;color:var(--board)}
+  .gv-head .sc b{font-family:var(--display);font-weight:400;font-size:30px;color:var(--board)}
   .gv-q{font-family:var(--en);font-weight:800;font-size:21px;line-height:1.35;margin:0 0 16px}
   .gv-q.none{font-family:var(--kr);font-weight:400;font-size:15px;color:var(--slate)}
   .gv-timer{font-family:var(--mono);font-weight:600;font-size:34px;color:var(--board);margin-bottom:12px}
   .gv-timer.warn{color:var(--coral)}
-  .gv-card textarea{font-family:var(--en);font-weight:600;font-size:21px;min-height:92px;resize:vertical;border-color:var(--paper-edge)}
+  .gv-card textarea{font-family:var(--en);font-weight:600;font-size:21px;min-height:92px;
+    resize:vertical;border-color:var(--paper-edge)}
+  .gv-note{font-size:12.5px;color:#a8452f;background:#fbeee9;border:1px solid #f0c9bd;
+    border-radius:9px;padding:8px 11px;margin:0 0 10px}
   .gv-msg{font-size:14.5px;color:var(--slate);line-height:1.6;margin:0}
   .gv-big{font-family:var(--display);font-weight:400;font-size:42px;line-height:1.1;color:var(--board);margin:6px 0 2px}
-  .gv-mine{font-family:var(--en);font-weight:600;font-size:21px;background:#fff;border:2px dashed var(--paper-edge);
-    border-radius:12px;padding:14px;margin:14px 0;word-break:break-word}
+  .gv-mine{font-family:var(--en);font-weight:600;font-size:21px;background:#fff;
+    border:2px dashed var(--paper-edge);border-radius:12px;padding:14px;margin:14px 0;word-break:break-word}
   .gv-result{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
   .gv-ox{font-family:var(--mono);font-weight:600;font-size:25px;width:54px;height:54px;border-radius:14px;
     display:flex;align-items:center;justify-content:center}
@@ -225,49 +264,46 @@
   .gv-ox.n{background:#dfdcd2;color:var(--slate)}
   .gv-gain{font-family:var(--display);font-weight:400;font-size:28px;color:var(--board)}
 
-  .gate{max-width:380px;margin:12vh auto 0}
-  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(14px);z-index:70;
-    background:var(--marigold);color:#2a1d00;font-weight:600;font-size:14px;padding:11px 20px;border-radius:999px;
-    opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;max-width:90vw;text-align:center}
-  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-
   @media (max-width:860px){
     .setup-grid{grid-template-columns:1fr}
     .board-split{grid-template-columns:1fr}
     .rail{position:static}
   }
-  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <div class="topbar">
-    <div class="brand"><h1>정답 보드판</h1><span>Answer Board</span></div>
+    <div class="brand">
+      <h1>정답 보드판</h1>
+      <span>Answer Board</span>
+    </div>
     <div class="row" style="gap:10px">
       <div class="roundchip" id="roundChip" hidden>
-        <span class="live-dot" id="liveDot"></span>
-        <span>ROUND</span><b id="roundNo">1</b><span id="phaseText"></span>
+        <span>ROUND</span><b id="roundNo">1</b>
+        <span id="phaseText">문제 입력</span>
       </div>
-      <button class="btn btn-ghost btn-sm" id="btnBank" hidden>문제 관리</button>
-      <button class="btn btn-ghost btn-sm" id="btnHome" hidden title="첫 화면으로">⌂ 첫 화면</button>
+      <button class="btn btn-ghost btn-sm" id="goGroup" hidden>조별 화면</button>
+      <button class="btn btn-ghost btn-sm" id="resetAll" title="모든 조 정보·답변·점수를 완전히 지웁니다">모든 기록 지우기</button>
     </div>
   </div>
 
-  <!-- 선생님 비밀번호 -->
-  <section class="screen" id="screen-gate">
-    <div class="panel gate">
-      <p class="eyebrow">teacher</p>
-      <h2 class="sec">선생님 화면</h2>
-      <label class="field" for="pinInput">비밀번호</label>
-      <input type="password" id="pinInput" inputmode="numeric" autocomplete="off">
-      <p class="hint" id="pinMsg" style="margin:10px 0 16px">Code.gs 파일 맨 위의 TEACHER_PIN 값입니다.</p>
-      <button class="btn btn-primary" id="pinGo" style="width:100%">들어가기</button>
-    </div>
-  </section>
+  <!-- ══ 1. 설정 ══ -->
+  <section class="screen on" id="screen-setup">
 
-  <!-- 선생님: 설정 -->
-  <section class="screen" id="screen-setup">
+    <div class="privacy" role="note">
+      <p class="eyebrow">개인정보 보호 안내</p>
+      <ul>
+        <li>조 이름과 답에 <b>학생의 실명·학번은 적지 마세요.</b> 조 번호나 별명만 사용해 주세요.</li>
+        <li>모든 답변·점수는 <b>이 브라우저에만 임시로 저장</b>되며, 서버로 전송되거나 외부에 보관되지 않습니다.</li>
+        <li>기록은 <b>새로고침하거나 창을 닫으면 즉시 사라집니다.</b> 수업이 끝나면 상단의 <b>‘모든 기록 지우기’</b> 버튼으로 바로 삭제할 수 있어요. (필요하면 결과 화면에서 CSV로 먼저 내려받으세요.)</li>
+      </ul>
+    </div>
+
     <div class="setup-grid">
       <div class="panel">
         <p class="eyebrow">step 1</p>
@@ -278,1265 +314,794 @@
           <span class="hint" id="groupCount"></span>
         </div>
       </div>
+
       <div class="panel">
         <p class="eyebrow">step 2</p>
         <h2 class="sec">점수 규칙</h2>
         <label class="field">제출 순서별 점수</label>
         <div class="pointgrid" id="pointGrid"></div>
-        <p class="hint" style="margin:10px 0 18px">조 수만큼만 등수 칸이 만들어집니다.</p>
+        <p class="hint" style="margin:10px 0 18px">조 수만큼만 등수 칸이 만들어집니다. 숫자를 바꾸면 그대로 적용돼요.</p>
+
         <label class="field">순위를 매기는 기준</label>
-        <label class="radio"><input type="radio" name="mode" value="submit" checked>
-          <span><b>제출한 순서 그대로</b><small>먼저 낸 조가 1등. 오답이면 0점 처리돼요.</small></span></label>
-        <label class="radio"><input type="radio" name="mode" value="correct">
-          <span><b>정답을 맞힌 조끼리만</b><small>오답은 순위에서 빠지고 다음 조가 물려받아요.</small></span></label>
+        <label class="radio">
+          <input type="radio" name="mode" value="submit" checked>
+          <span><b>제출한 순서 그대로</b><small>먼저 낸 조가 1등. 오답이면 0점 처리돼요.</small></span>
+        </label>
+        <label class="radio">
+          <input type="radio" name="mode" value="correct">
+          <span><b>정답을 맞힌 조끼리만</b><small>오답은 순위에서 빠지고, 다음 조가 그 순위를 물려받아요.</small></span>
+        </label>
+
         <label class="field" for="limitInput" style="margin-top:18px">한 문제당 제한 시간 (초)</label>
         <div class="row" style="gap:9px">
-          <input type="number" id="limitInput" value="30" min="5" max="600" step="5"
-                 style="width:110px;font-family:var(--mono);text-align:center">
-          <span class="hint" style="flex:1">시간이 끝나면 조별 화면의 제출 버튼이 잠깁니다.</span>
+          <input type="number" id="limitInput" value="30" min="5" max="600" step="5" style="width:110px;font-family:var(--mono);text-align:center">
+          <span class="hint" style="flex:1">시간이 끝나면 카드가 잠기고 더는 제출할 수 없어요.</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 선생님: 진행 보드 -->
+  <!-- ══ 2. 진행 보드 ══ -->
   <section class="screen" id="screen-board">
     <div class="board-split">
       <div>
         <div id="qEditWrap">
-          <div id="bankNext" hidden></div>
-          <div class="qbar" id="manualBar">
+          <div class="qbar">
             <div class="grow">
-              <label class="field" for="qInput">이번 문제</label>
+              <label class="field" for="qInput">이번 문제 (영어로 적어도 좋아요)</label>
               <input type="text" id="qInput" placeholder="예: What is the past tense of 'go'?">
-            </div>
-            <div style="flex:0 1 200px">
-              <label class="field" for="aInput">정답 (선택)</label>
-              <input type="text" id="aInput" placeholder="went">
             </div>
             <button class="btn btn-primary" id="startCollect">제출 받기 시작</button>
           </div>
         </div>
+
         <div id="qLiveWrap" hidden>
           <p class="eyebrow">question</p>
           <p class="question-live" id="qLive"></p>
-          <div id="qMedia"></div>
-          <p class="hint" id="aLive" hidden></p>
         </div>
+
         <div class="status-strip" id="statusStrip" hidden>
           <span class="timer" id="timer">00:00</span>
-          <span class="lbl">제출한 조</span><span class="count" id="subCount">0 / 0</span>
-          <span class="lbl" id="liveHint" aria-live="polite"></span>
+          <span class="lbl">제출한 조</span>
+          <span class="count" id="subCount">0 / 0</span>
+          <span class="lbl" id="liveHint" aria-live="polite">각 조가 자기 카드를 눌러 정답을 적습니다.</span>
         </div>
+
         <div class="cards" id="cards"></div>
       </div>
+
       <aside class="rail">
         <h3>누적 점수</h3>
         <div id="railList"></div>
-        <div class="linkbox">
-          <p class="eyebrow" style="margin-bottom:9px">조별 링크</p>
-          <div id="linkList"></div>
-          <p class="hint" style="margin-top:8px">각 조 기기에서 이 주소로 들어가면 자기 화면이 바로 열려요. ● 표시는 지금 접속한 조입니다. 한 조에 한 기기만 연결됩니다.</p>
-        </div>
       </aside>
     </div>
   </section>
 
-  <!-- 선생님: 결과 -->
+  <!-- ══ 3. 최종 결과 ══ -->
   <section class="screen" id="screen-result">
     <p class="eyebrow">final</p>
     <h2 class="sec">최종 결과</h2>
     <div class="podium" id="podium"></div>
-    <h2 class="sec" style="font-size:19px">라운드별 기록</h2>
+    <h2 class="sec" style="font-size:20px">라운드별 기록</h2>
     <div class="tablewrap"><table id="historyTable"></table></div>
-    <p class="hint" id="exportMsg" style="margin-top:14px"></p>
   </section>
-
-  <!-- 선생님: 문제 미리 입력 -->
-  <section class="screen" id="screen-bank">
-    <p class="eyebrow">question bank</p>
-    <h2 class="sec">문제 미리 입력</h2>
-    <div id="qItems"></div>
-    <div class="row" style="margin-top:14px">
-      <button class="btn btn-ghost" id="qAdd">+ 문항 추가</button>
-      <button class="btn btn-ghost btn-sm" id="bulkToggle">여러 줄 한번에 붙여넣기</button>
-    </div>
-    <div class="panel" style="margin-top:14px">
-      <p class="eyebrow" style="margin-bottom:10px">불러오기</p>
-      <div class="row">
-        <button class="btn btn-primary btn-sm" id="fileImport">엑셀 · CSV 파일 올리기</button>
-        <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" hidden>
-        <button class="btn btn-ghost btn-sm" id="sheetImport">구글 시트에서 가져오기</button>
-        <button class="btn btn-ghost btn-sm" id="tmplMake">빈 양식 만들기</button>
-      </div>
-      <p class="hint" id="importMsg" style="margin-top:10px">
-        첫 번째 열에 <b>문제</b>, 두 번째 열에 <b>정답</b>, 세 번째 열에 그림·음성 <b>주소</b>(선택)를 적어 주세요.
-        머리글 줄이 있으면 알아서 건너뜁니다. 불러온 문항은 아래 목록 끝에 이어 붙습니다.
-      </p>
-    </div>
-    <div class="panel" id="bulkBox" hidden style="margin-top:14px">
-      <label class="field" for="bulkText">한 줄에 문제 하나씩. 정답은 줄 끝에 슬래시(/)를 넣고 뒤에 적습니다.</label>
-      <textarea id="bulkText" spellcheck="false"
-        style="min-height:150px;font-family:var(--mono);font-size:14px;line-height:1.7"
-        placeholder="What is the past tense of 'go'? / went&#10;Who wrote Romeo and Juliet? / Shakespeare, William Shakespeare"></textarea>
-      <div class="row" style="margin-top:12px">
-        <button class="btn btn-primary btn-sm" id="bulkAdd">목록에 추가</button>
-        <span class="hint">인정할 답이 여러 개면 쉼표(,)로 이어서 적으세요.</span>
-      </div>
-    </div>
-    <div class="row" style="margin-top:20px">
-      <button class="btn btn-primary" id="bankSave">문제 저장</button>
-      <button class="btn btn-ghost" id="bankClose">보드로 돌아가기</button>
-      <span class="hint" id="bankCount"></span>
-    </div>
-  </section>
-
-  <!-- 조별: 조 고르기 -->
-  <section class="screen" id="screen-pick">
-    <p class="eyebrow">group screen</p>
-    <h2 class="sec">우리 조를 골라 주세요</h2>
-    <div class="pickgrid" id="pickGrid"></div>
-    <p class="hint" id="pickMsg" style="margin-top:16px"></p>
-    <button class="btn btn-ghost btn-sm" id="toTeacher" style="margin-top:6px">선생님이신가요?</button>
-  </section>
-
-  <!-- 조별: 우리 보드 -->
+  <!-- ══ 4. 조별 화면 ══ -->
   <section class="screen" id="screen-group">
-    <div id="gvBoard"></div>
+    <div class="gv-top">
+      <button class="btn btn-ghost btn-sm" id="gvBack" hidden>← 조 다시 고르기</button>
+      <button class="btn btn-ghost btn-sm" id="gvExit" style="margin-left:auto">선생님 화면으로</button>
+    </div>
+    <div id="gvPick" hidden>
+      <p class="eyebrow">group screen</p>
+      <h2 class="sec">우리 조를 골라 주세요</h2>
+      <div class="pickgrid" id="pickGrid"></div>
+    </div>
+    <div id="gvBoard" hidden></div>
   </section>
 
 </div>
 
-<div class="tray" id="tray" hidden>
+<!-- 하단 액션 바 -->
+<div class="tray">
   <div class="tray-in">
-    <span class="msg" id="trayMsg"></span>
+    <span class="msg" id="trayMsg">조 이름을 확인하고 수업을 시작하세요.</span>
     <span id="trayBtns"></span>
   </div>
 </div>
+
+<!-- 제출 모달 -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalWho">
+  <div class="sheet">
+    <p class="who" id="modalWho">1조</p>
+    <p class="q" id="modalQ"></p>
+    <textarea id="answerInput" placeholder="Write your answer here..." autocomplete="off" spellcheck="false"></textarea>
+    <p class="note warn"><b>실명·학번은 쓰지 말고</b> 답만 적어 주세요.</p>
+    <p class="note">제출하면 화면에서 바로 가려집니다. 선생님이 <b>정답 확인하기</b>를 눌러야 공개돼요.</p>
+    <div class="acts">
+      <button class="btn btn-ghost btn-sm" id="modalCancel" style="color:#16211f;border-color:#e6e2d6">취소</button>
+      <button class="btn btn-primary" id="modalSubmit">제출하기</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 (function(){
   "use strict";
-  var BOOT = { mode: "group", gid: "", webUrl: "" };
-  var $ = function(id){ return document.getElementById(id); };
+  const $ = id => document.getElementById(id);
 
-  var PIN = "";
-  var rev = -1, ST = null, offset = 0, polling = false, failCount = 0;
-  var myGid = null;
-  /** 이 기기를 알아보기 위한 표식. 새로고침해도 같은 값이 유지되도록 저장합니다. */
-  var myTok = (function(){
-    var key = "answerboard_device", v = "";
-    try{
-      v = window.localStorage.getItem(key) || "";
-      if(!v){
-        v = "t" + Math.random().toString(36).slice(2) + Date.now().toString(36);
-        window.localStorage.setItem(key, v);
-      }
-    }catch(e){
-      v = "t" + Math.random().toString(36).slice(2) + Date.now().toString(36);
-    }
-    return v;
-  })();
-  var lastRevealRound = 0, flipDone = false, lastExpired = 0, qRound = 0;
-  var setupDrawn = false, historyLoaded = 0;
-  var draft = { names:["1조","2조","3조","4조"], points:[30,20,10,5], mode:"submit", limit:30 };
+  /* 기본 배점: 1등 30점, 2등 20점, 3등 10점, 그 아래는 5점 */
+  const DEFAULT_POINTS = [30,20,10,5,5,5];
+  const defaultPointFor = rank => DEFAULT_POINTS[rank-1] != null ? DEFAULT_POINTS[rank-1] : 5;
 
-  /* ───────── 공통 ───────── */
-  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){
-    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-  function fmtMs(ms){ return (ms/1000).toFixed(1)+"초"; }
-  var toastT=null;
-  function toast(m){ var el=$("toast"); el.textContent=m; el.classList.add("on");
-    clearTimeout(toastT); toastT=setTimeout(function(){el.classList.remove("on");},2200); }
+  /* ─────────── 상태 ─────────── */
+  const S = {
+    groups: [],          // {id, name, total}
+    points: DEFAULT_POINTS.slice(),
+    mode: "submit",      // submit | correct
+    round: 1,
+    phase: "setup",      // setup | ready | collect | reveal | result
+    question: "",
+    subs: {},            // gid -> {text, order, ms, correct(null/true/false), pts, manual}
+    flipDone: false,
+    limit: 30,           // 설정된 제한 시간(초)
+    roundLimit: 30,      // 이번 라운드에 실제로 주어진 시간
+    timeUp: false,
+    view: "teacher",     // teacher | group
+    viewGid: null,
+    history: [],         // {round, question, rows:[{gid,name,order,text,correct,pts}]}
+    t0: 0, tick: null
+  };
+  let uid = 0;
+  const nextId = () => "g" + (++uid);
+
+  /* ─────────── 설정 화면 ─────────── */
+  function seedGroups(n){
+    S.groups = [];
+    for(let i=1;i<=n;i++) S.groups.push({id:nextId(), name:i+"조", total:0});
+  }
+  seedGroups(4);
+
+  function renderGroupList(){
+    const box = $("groupList");
+    box.innerHTML = "";
+    S.groups.forEach((g,i)=>{
+      const row = document.createElement("div");
+      row.className = "grouprow";
+      row.innerHTML = '<span class="num">'+String(i+1).padStart(2,"0")+'</span>';
+      const inp = document.createElement("input");
+      inp.type = "text"; inp.value = g.name; inp.maxLength = 18;
+      inp.setAttribute("aria-label", (i+1)+"번째 조 이름");
+      inp.addEventListener("input", e => { g.name = e.target.value; });
+      row.appendChild(inp);
+      const del = document.createElement("button");
+      del.className = "del"; del.type = "button"; del.textContent = "×";
+      del.title = "이 조 지우기";
+      del.addEventListener("click", ()=>{
+        if(S.groups.length <= 2) return toast("조는 2개 이상 있어야 해요.");
+        S.groups.splice(i,1); renderGroupList(); renderPointGrid();
+      });
+      row.appendChild(del);
+      box.appendChild(row);
+    });
+    $("groupCount").textContent = "모두 " + S.groups.length + "개 조";
+  }
+
+  function renderPointGrid(){
+    const n = S.groups.length;
+    while(S.points.length < n) S.points.push(defaultPointFor(S.points.length + 1));
+    S.points = S.points.slice(0, Math.max(n, 1));
+    const box = $("pointGrid");
+    box.innerHTML = "";
+    S.points.forEach((p,i)=>{
+      const cell = document.createElement("div");
+      cell.className = "pointcell";
+      cell.innerHTML = '<span>'+(i+1)+'등</span>';
+      const inp = document.createElement("input");
+      inp.type = "number"; inp.value = p; inp.min = "0"; inp.step = "1";
+      inp.setAttribute("aria-label", (i+1)+"등 점수");
+      inp.addEventListener("input", e => { S.points[i] = Number(e.target.value)||0; });
+      cell.appendChild(inp);
+      box.appendChild(cell);
+    });
+  }
+
+  $("addGroup").addEventListener("click", ()=>{
+    if(S.groups.length >= 12) return toast("조는 12개까지 만들 수 있어요.");
+    S.groups.push({id:nextId(), name:(S.groups.length+1)+"조", total:0});
+    renderGroupList(); renderPointGrid();
+  });
+  document.querySelectorAll('input[name=mode]').forEach(r=>{
+    r.addEventListener("change", e => { S.mode = e.target.value; });
+  });
+
+  /* ─────────── 화면 전환 ─────────── */
   function show(name){
-    ["gate","setup","board","result","pick","group","bank"].forEach(function(s){
+    ["setup","board","result","group"].forEach(s=>{
       $("screen-"+s).classList.toggle("on", s===name);
     });
-    $("tray").hidden = (name==="gate" || name==="pick" || name==="group" || name==="bank");
-    $("btnHome").hidden = (name==="pick");
-  }
-  function phaseLabel(p){
-    return {ready:"문제 준비", collect:"제출 받는 중", reveal:"정답 확인", result:"결과"}[p] || "";
-  }
-  function serverNow(){ return Date.now() + offset; }
-  function timeLeft(){
-    if(!ST || ST.phase!=="collect") return 0;
-    return Math.max(0, ST.roundLimit*1000 - (serverNow() - ST.startedAt));
+    document.querySelector(".tray").style.display = (name === "group") ? "none" : "";
+    window.scrollTo(0, 0);
   }
 
-  /* ───────── 서버 통신 ───────── */
-  var takenList = [], deniedMsg = "";
-  function poll(){
-    if(polling) return;
-    polling = true;
-    google.script.run
-      .withSuccessHandler(onState)
-      .withFailureHandler(onFail)
-      .apiGetState(rev, BOOT.mode, myGid, PIN, myTok);
-  }
-  function onState(res){
-    polling = false; failCount = 0;
-    $("liveDot").classList.remove("off");
-    offset = res.now - Date.now();
-    if(res.locked){
-      show("gate");
-      if(PIN) $("pinMsg").textContent = "비밀번호가 맞지 않아요.";
-      return;
-    }
-    if(res.denied){
-      myGid = null;
-      deniedMsg = res.msg || "이 조는 이미 다른 기기가 쓰고 있어요.";
-      rev = -1;
-      schedule();
-      if(ST) { try{ renderGroup(); }catch(err){} }
-      else { show("pick"); $("pickMsg").textContent = deniedMsg; }
-      return;
-    }
-    if(res.taken) takenList = res.taken;
-    if(res.changed){ rev = res.rev; ST = res.state; }
-    schedule();
-    if(res.changed){ try{ render(); }catch(err){ /* 화면 오류가 통신을 멈추지 않도록 */ } }
-    else if(ST && ST.role === "group" && !myGid){ try{ renderGroup(); }catch(err){} }
-  }
-  function onFail(err){
-    polling = false; failCount++;
-    $("liveDot").classList.add("off");
-    if(failCount === 3) toast("연결이 잠시 끊겼어요. 다시 시도하는 중…");
-    schedule();
-  }
-  function schedule(){
-    var wait = (ST && ST.phase === "collect") ? 1500 : 3500;
-    setTimeout(poll, wait);
-  }
-  function refresh(){ rev = -1; poll(); }
-
-  function act(action, payload, after){
-    google.script.run.withSuccessHandler(function(r){
-      if(r && r.ok === false && r.msg) toast(r.msg);
-      if(after) after(r);
-      refresh();
-    }).withFailureHandler(function(){ toast("전송에 실패했어요. 다시 눌러 주세요."); })
-      .apiTeacher(action, payload || {}, PIN);
+  function phaseLabel(){
+    return {ready:"문제 입력", collect:"제출 받는 중", reveal:"정답 확인", result:"결과"}[S.phase] || "";
   }
 
-  /* ───────── 선생님: 비밀번호 ───────── */
-  function tryPin(){
-    PIN = $("pinInput").value.trim();
-    if(!PIN) return;
-    $("pinMsg").textContent = "확인하는 중…";
-    rev = -1; poll();
-  }
-  var gateWired = false;
-  function wireGate(){
-    if(gateWired) return;
-    gateWired = true;
-    $("pinGo").addEventListener("click", tryPin);
-    $("pinInput").addEventListener("keydown", function(e){ if(e.key==="Enter") tryPin(); });
-  }
-  function start(){
-    if(BOOT.mode === "teacher"){
-      show("gate");
-      wireGate();
-      setTimeout(function(){ $("pinInput").focus(); }, 80);
-    }else{
-      show("pick");
-      $("pickMsg").textContent = "선생님 화면을 기다리는 중…";
-      if(BOOT.gid){
-        google.script.run.withSuccessHandler(function(r){
-          if(r && r.ok) myGid = BOOT.gid;
-          else deniedMsg = (r && r.msg) || "";
-          poll();
-        }).withFailureHandler(function(){ poll(); }).apiClaim(BOOT.gid, myTok);
-      }else{
-        poll();
-      }
-    }
-  }
-  $("toTeacher").addEventListener("click", function(){
-    BOOT.mode = "teacher"; rev = -1; ST = null;
-    show("gate"); wireGate();
-    setTimeout(function(){ $("pinInput").focus(); }, 60);
-  });
-
-  /* ───────── 화면 그리기 ───────── */
-  function render(){
-    if(!ST) return;
+  /* ─────────── 라운드 진행 ─────────── */
+  function startClass(){
+    S.groups.forEach(g=>{ if(!g.name.trim()) g.name = "이름 없는 조"; });
+    S.phase = "ready";
     $("roundChip").hidden = false;
-    $("roundNo").textContent = ST.round;
-    $("phaseText").textContent = phaseLabel(ST.phase);
-    $("btnBank").hidden = (ST.role !== "teacher");
-    if(ST.role === "teacher") renderTeacher(); else renderGroup();
-  }
-
-  /* ───────── 문제 미리 입력 ───────── */
-  var onBank = false, bankDraft = [];
-  var MAX_UPLOAD = 5 * 1024 * 1024;   // 5MB
-
-  function openBank(){
-    onBank = true;
-    bankDraft = ((ST && ST.bank) ? ST.bank : []).map(function(b){
-      return { q: b.q || "", a: b.a || "", m: b.m || null };
-    });
-    if(!bankDraft.length) bankDraft.push({ q:"", a:"", m:null });
-    drawBank();
-    show("bank");
-  }
-
-  function drawBank(){
-    var box = $("qItems");
-    box.innerHTML = "";
-    bankDraft.forEach(function(it, i){
-      box.appendChild(buildQItem(it, i));
-    });
-    $("bankCount").textContent = "문항 " + bankDraft.length + "개";
-  }
-
-  function buildQItem(it, i){
-    var el = document.createElement("div");
-    el.className = "qitem";
-
-    var head = document.createElement("div");
-    head.className = "qitem-head";
-    head.innerHTML = '<span class="qnum">' + String(i+1).padStart(2,"0") + '</span>';
-    function tool(label, title, fn, cls){
-      var b = document.createElement("button");
-      b.type = "button"; b.textContent = label; b.title = title;
-      if(cls) b.className = cls;
-      b.addEventListener("click", fn);
-      head.appendChild(b);
-    }
-    tool("↑", "위로", function(){
-      if(i===0) return;
-      var t = bankDraft[i-1]; bankDraft[i-1] = bankDraft[i]; bankDraft[i] = t; drawBank();
-    });
-    tool("↓", "아래로", function(){
-      if(i===bankDraft.length-1) return;
-      var t = bankDraft[i+1]; bankDraft[i+1] = bankDraft[i]; bankDraft[i] = t; drawBank();
-    });
-    tool("×", "이 문항 지우기", function(){
-      bankDraft.splice(i,1);
-      if(!bankDraft.length) bankDraft.push({q:"",a:"",m:null});
-      drawBank();
-    }, "rm");
-    el.appendChild(head);
-
-    function field(tag, key, ph){
-      var row = document.createElement("div");
-      row.className = "qfield";
-      row.innerHTML = '<span class="tag">'+tag+'</span>';
-      var inp = document.createElement("input");
-      inp.type = "text"; inp.value = it[key] || ""; inp.placeholder = ph;
-      inp.addEventListener("input", function(e){ it[key] = e.target.value; });
-      row.appendChild(inp);
-      el.appendChild(row);
-    }
-    field("문제", "q", "예: What is the past tense of 'go'?");
-    field("정답", "a", "예: went   ·   여러 개면 쉼표로: Shakespeare, William Shakespeare");
-
-    var mrow = document.createElement("div");
-    mrow.className = "qmedia";
-    if(it.m){
-      var tag = document.createElement("span");
-      tag.className = "fname";
-      tag.textContent = (it.m.type === "audio") ? "♪ 음성" : "▣ 그림";
-      mrow.appendChild(tag);
-      var nm = document.createElement("span");
-      nm.className = "fname";
-      nm.textContent = it.m.name || it.m.url || "첨부됨";
-      mrow.appendChild(nm);
-
-      var holder = document.createElement("div");
-      holder.style.flexBasis = "100%";
-      var pv = document.createElement("button");
-      pv.className = "btn btn-ghost btn-sm"; pv.type = "button"; pv.textContent = "확인";
-      pv.addEventListener("click", function(){
-        if(holder.firstChild){ holder.innerHTML = ""; pv.textContent = "확인"; return; }
-        var b = mediaBox(it.m, true);
-        if(b) holder.appendChild(b);
-        pv.textContent = "접기";
-      });
-      mrow.appendChild(pv);
-
-      var rm = document.createElement("button");
-      rm.className = "btn btn-ghost btn-sm"; rm.type="button"; rm.textContent = "빼기";
-      rm.addEventListener("click", function(){ it.m = null; drawBank(); });
-      mrow.appendChild(rm);
-      mrow.appendChild(holder);
-    }else{
-      var file = document.createElement("input");
-      file.type = "file"; file.accept = "image/*,audio/*"; file.style.display = "none";
-      var pick = document.createElement("button");
-      pick.className = "btn btn-ghost btn-sm"; pick.type = "button";
-      pick.textContent = "그림 · 음성 넣기";
-      pick.addEventListener("click", function(){ file.click(); });
-      file.addEventListener("change", function(){
-        var f = file.files && file.files[0];
-        if(!f) return;
-        if(f.size > MAX_UPLOAD) return toast("파일이 너무 커요. 5MB 이하로 줄여 주세요.");
-        pick.disabled = true; pick.textContent = "올리는 중…";
-        var reader = new FileReader();
-        reader.onload = function(){
-          var b64 = String(reader.result).split(",")[1];
-          google.script.run.withSuccessHandler(function(r){
-            pick.disabled = false; pick.textContent = "그림 · 음성 넣기";
-            if(r && r.ok){
-              it.m = { type:r.type, id:r.id, mime:r.mime, name:r.name, url:"" };
-              drawBank(); toast("자료를 올렸어요.");
-            }else toast((r && r.msg) || "파일을 올리지 못했어요.");
-          }).withFailureHandler(function(){
-            pick.disabled = false; pick.textContent = "그림 · 음성 넣기";
-            toast("파일을 올리지 못했어요. 크기를 줄여 다시 시도해 보세요.");
-          }).apiUpload(f.name, f.type, b64, PIN);
-        };
-        reader.readAsDataURL(f);
-      });
-      mrow.appendChild(pick);
-      mrow.appendChild(file);
-
-      var url = document.createElement("input");
-      url.type = "text"; url.placeholder = "또는 그림·음성 파일 주소 붙여넣기";
-      url.style.flex = "1 1 240px"; url.style.fontSize = "13px"; url.style.padding = "8px 10px";
-      url.addEventListener("change", function(e){
-        var v = e.target.value.trim();
-        if(!v) return;
-        var isAudio = /\.(mp3|m4a|wav|ogg|aac)(\?|$)/i.test(v);
-        it.m = { type: isAudio ? "audio" : "image", id:"", url:v, mime:"", name:v.split("/").pop().slice(0,60) };
-        drawBank();
-      });
-      mrow.appendChild(url);
-    }
-    el.appendChild(mrow);
-    return el;
-  }
-
-  $("btnBank").addEventListener("click", openBank);
-  $("qAdd").addEventListener("click", function(){
-    bankDraft.push({ q:"", a:"", m:null });
-    drawBank();
-    var items = $("qItems").children;
-    var last = items[items.length-1];
-    if(last){ last.scrollIntoView({block:"center"}); last.querySelector("input[type=text]").focus(); }
-  });
-  $("bulkToggle").addEventListener("click", function(){
-    $("bulkBox").hidden = !$("bulkBox").hidden;
-    if(!$("bulkBox").hidden) $("bulkText").focus();
-  });
-  $("bulkAdd").addEventListener("click", function(){
-    var added = 0;
-    $("bulkText").value.split("\n").forEach(function(line){
-      var t = line.trim();
-      if(!t) return;
-      var sep = (t.indexOf("|") >= 0) ? "|" : "/";
-      var at = t.lastIndexOf(sep);
-      var q = t, a = "";
-      if(at > 0){
-        var qq = t.slice(0, at).trim(), aa = t.slice(at+1).trim();
-        if(qq){ q = qq; a = aa; }
-      }
-      bankDraft.push({ q:q, a:a, m:null });
-      added++;
-    });
-    bankDraft = bankDraft.filter(function(x){ return x.q || x.a || x.m; });
-    $("bulkText").value = "";
-    $("bulkBox").hidden = true;
-    drawBank();
-    toast(added + "개 문항을 목록에 넣었어요. 저장을 눌러 주세요.");
-  });
-  $("bankClose").addEventListener("click", function(){ onBank = false; render(); });
-  $("bankSave").addEventListener("click", function(){
-    var items = bankDraft.filter(function(x){ return (x.q && x.q.trim()) || x.m; })
-                         .map(function(x){ return { q:(x.q||"").trim(), a:(x.a||"").trim(), m:x.m||null }; });
-    act("setBank", { items: items }, function(r){
-      if(r && r.ok){
-        toast("문제 " + r.count + "개를 저장했어요.");
-        $("bankCount").textContent = "저장된 문제 " + r.count + "개";
-      }
-    });
-  });
-
-  /* ───────── 엑셀 · CSV · 구글 시트에서 불러오기 ───────── */
-
-  /** 표의 각 줄을 문항으로 바꿉니다. (1열 문제, 2열 정답, 3열 자료 주소) */
-  function rowsToItems(rows){
-    var items = [];
-    (rows || []).forEach(function(r, i){
-      if(!r) return;
-      var c0 = String(r[0] == null ? "" : r[0]).trim();
-      var c1 = String(r[1] == null ? "" : r[1]).trim();
-      var c2 = String(r[2] == null ? "" : r[2]).trim();
-      if(!c0 && !c1) return;
-      if(i === 0 && (/^(문제|question|q)$/i.test(c0) || /^(정답|answer|a)$/i.test(c1))) return;
-
-      var q = c0, a = c1;
-      if(!a && c0.indexOf("/") > 0){          // 한 칸에 "문제 / 정답"으로 들어온 경우
-        var at = c0.lastIndexOf("/");
-        var qq = c0.slice(0, at).trim(), aa = c0.slice(at + 1).trim();
-        if(qq && aa){ q = qq; a = aa; }
-      }
-      var m = null;
-      if(/^https?:\/\//i.test(c2)){
-        var isAudio = /\.(mp3|m4a|wav|ogg|aac)(\?|$)/i.test(c2);
-        m = { type: isAudio ? "audio" : "image", id:"", url:c2, mime:"", name:c2.split("/").pop().slice(0,60) };
-      }
-      items.push({ q:q, a:a, m:m });
-    });
-    return items;
-  }
-
-  function addItems(items, from){
-    if(!items.length) return toast("가져올 문항을 찾지 못했어요. 첫 열에 문제가 들어 있는지 확인해 주세요.");
-    bankDraft = bankDraft.filter(function(x){ return (x.q && x.q.trim()) || x.a || x.m; });
-    items.forEach(function(it){ bankDraft.push(it); });
-    drawBank();
-    toast(from + "에서 " + items.length + "개 문항을 가져왔어요. 저장을 눌러 주세요.");
-    $("bankSave").scrollIntoView({ block:"center" });
-  }
-
-  /** 한글 엑셀이 만든 CSV(CP949)도 읽을 수 있도록 인코딩을 판별합니다. */
-  function readTextSmart(file, cb){
-    var fr = new FileReader();
-    fr.onload = function(){
-      var buf = fr.result, txt;
-      try{
-        txt = new TextDecoder("utf-8", { fatal:true }).decode(buf);
-      }catch(e){
-        try{ txt = new TextDecoder("euc-kr").decode(buf); }
-        catch(e2){ txt = new TextDecoder("utf-8").decode(buf); }
-      }
-      cb(String(txt).replace(/^\uFEFF/, ""));
-    };
-    fr.readAsArrayBuffer(file);
-  }
-
-  function parseDelimited(text){
-    text = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-    var first = text.split("\n")[0] || "";
-    var tabs = (first.match(/\t/g) || []).length;
-    var commas = (first.match(/,/g) || []).length;
-    var delim = (tabs > commas) ? "\t" : ",";
-    var rows = [], row = [], cur = "", inQ = false;
-    for(var i = 0; i < text.length; i++){
-      var ch = text.charAt(i);
-      if(inQ){
-        if(ch === '"'){
-          if(text.charAt(i+1) === '"'){ cur += '"'; i++; }
-          else inQ = false;
-        }else cur += ch;
-      }else{
-        if(ch === '"') inQ = true;
-        else if(ch === delim){ row.push(cur); cur = ""; }
-        else if(ch === "\n"){ row.push(cur); rows.push(row); row = []; cur = ""; }
-        else cur += ch;
-      }
-    }
-    if(cur !== "" || row.length){ row.push(cur); rows.push(row); }
-    return rows;
-  }
-
-  /** 엑셀 파일을 읽기 위한 라이브러리를 필요할 때만 내려받습니다. */
-  function loadXlsxLib(cb){
-    if(window.XLSX) return cb(true);
-    var urls = [
-      "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",
-      "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
-    ];
-    var n = 0;
-    (function next(){
-      if(n >= urls.length) return cb(false);
-      var s = document.createElement("script");
-      s.src = urls[n++];
-      s.onload = function(){ cb(!!window.XLSX); };
-      s.onerror = function(){ next(); };
-      document.head.appendChild(s);
-    })();
-  }
-
-  $("fileImport").addEventListener("click", function(){ $("fileInput").click(); });
-  $("fileInput").addEventListener("change", function(){
-    var f = $("fileInput").files && $("fileInput").files[0];
-    $("fileInput").value = "";
-    if(!f) return;
-    var name = f.name.toLowerCase();
-
-    if(/\.csv$/.test(name)){
-      readTextSmart(f, function(text){ addItems(rowsToItems(parseDelimited(text)), f.name); });
-      return;
-    }
-    $("importMsg").textContent = "엑셀 파일을 읽는 중…";
-    loadXlsxLib(function(ok){
-      if(!ok){
-        $("importMsg").textContent = "엑셀 파일을 읽는 도구를 불러오지 못했어요. 엑셀에서 [다른 이름으로 저장 → CSV]로 바꿔 올려 주세요.";
-        return toast("엑셀을 읽지 못했어요. CSV로 저장해 올려 주세요.");
-      }
-      var fr = new FileReader();
-      fr.onload = function(){
-        try{
-          var wb = XLSX.read(new Uint8Array(fr.result), { type:"array" });
-          var sheet = wb.Sheets[wb.SheetNames[0]];
-          var rows = XLSX.utils.sheet_to_json(sheet, { header:1, blankrows:false, defval:"" });
-          $("importMsg").textContent = "";
-          addItems(rowsToItems(rows), f.name);
-        }catch(e){
-          $("importMsg").textContent = "파일을 읽지 못했어요. CSV로 저장해 다시 올려 주세요.";
-          toast("파일을 읽지 못했어요.");
-        }
-      };
-      fr.readAsArrayBuffer(f);
-    });
-  });
-
-  $("sheetImport").addEventListener("click", function(){
-    var url = prompt("구글 시트 주소를 붙여넣어 주세요.\n첫 번째 시트의 1열 문제, 2열 정답을 읽어 옵니다.");
-    if(!url) return;
-    $("importMsg").textContent = "시트를 읽는 중…";
-    google.script.run.withSuccessHandler(function(r){
-      $("importMsg").textContent = "";
-      if(r && r.ok) addItems(rowsToItems(r.rows), "구글 시트");
-      else toast((r && r.msg) || "시트를 읽지 못했어요.");
-    }).withFailureHandler(function(){
-      $("importMsg").textContent = "";
-      toast("시트를 읽지 못했어요.");
-    }).apiImportSheet(url, PIN);
-  });
-
-  $("tmplMake").addEventListener("click", function(){
-    $("importMsg").textContent = "양식을 만드는 중…";
-    google.script.run.withSuccessHandler(function(r){
-      if(r && r.ok){
-        $("importMsg").innerHTML = '양식을 만들었어요 → <a href="' + r.url +
-          '" target="_blank" style="color:var(--marigold)">문제 양식 시트 열기</a> · 다 적은 뒤 <b>구글 시트에서 가져오기</b>를 누르세요.';
-      }else $("importMsg").textContent = "양식을 만들지 못했어요.";
-    }).withFailureHandler(function(){
-      $("importMsg").textContent = "양식을 만들지 못했어요.";
-    }).apiTemplate(PIN);
-  });
-
-  /* ───────── 그림 · 음성 표시 ───────── */
-  var mediaCache = {};
-  function loadMedia(m, el){
-    if(!m || !el) return;
-    if(m.url){ el.src = m.url; return; }
-    if(!m.id) return;
-    if(mediaCache[m.id]){ el.src = mediaCache[m.id]; return; }
-    google.script.run.withSuccessHandler(function(r){
-      if(r && r.ok){
-        mediaCache[m.id] = "data:" + r.mime + ";base64," + r.b64;
-        el.src = mediaCache[m.id];
-      }
-    }).withFailureHandler(function(){}).apiMedia(m.id);
-  }
-
-  /** 문제에 딸린 자료를 보여 주는 상자를 만듭니다. */
-  function mediaBox(m, small){
-    if(!m) return null;
-    var box = document.createElement("div");
-    box.className = "media-box";
-    if(m.type === "audio"){
-      var au = document.createElement("audio");
-      au.controls = true; au.preload = "none";
-      box.appendChild(au);
-      loadMedia(m, au);
-    }else{
-      var img = document.createElement("img");
-      img.alt = "문제 그림";
-      if(small) img.style.maxHeight = "180px";
-      box.appendChild(img);
-      loadMedia(m, img);
-    }
-    return box;
-  }
-
-  /* ═══════ 선생님 화면 ═══════ */
-  function renderTeacher(){
-    if(onBank) return;
-    if(ST.phase === "setup"){
-      $("roundChip").hidden = true;
-      if(!setupDrawn){ drawSetup(); setupDrawn = true; }
-      show("setup"); renderTray(); return;
-    }
-    setupDrawn = false;
-    if(ST.phase === "result"){
-      show("result");
-      if(historyLoaded !== ST.rev) loadHistory();
-      renderTray(); return;
-    }
+    $("goGroup").hidden = false;
     show("board");
-    var collecting = (ST.phase === "collect");
-    $("qEditWrap").hidden = !(ST.phase === "ready");
-    $("qLiveWrap").hidden = (ST.phase === "ready");
-    $("statusStrip").hidden = (ST.phase === "ready");
-    if(ST.phase === "ready"){
-      if(qRound !== ST.round){ qRound = ST.round; $("qInput").value = ""; $("aInput").value = ""; }
-      renderNextQuestion();
-    }
-    else {
-      pickIdx = null; manualMode = false;
-      $("qLive").textContent = ST.question || "문제는 칠판을 봐 주세요";
-      var mKey = ST.round + "|" + (ST.media ? (ST.media.id || ST.media.url) : "");
-      if($("qMedia").dataset.key !== mKey){
-        $("qMedia").dataset.key = mKey;
-        $("qMedia").innerHTML = "";
-        var mb = mediaBox(ST.media);
-        if(mb) $("qMedia").appendChild(mb);
+    newRoundUI();
+  }
+
+  function newRoundUI(){
+    S.subs = {}; S.question = "";
+    S.phase = "ready";
+    S.timeUp = false;
+    S.flipDone = false;
+    S.viewGid = null;
+    $("qInput").value = "";
+    $("qEditWrap").hidden = false;
+    $("qLiveWrap").hidden = true;
+    $("statusStrip").hidden = true;
+    stopTimer();
+    renderAll();
+    setTimeout(()=>$("qInput").focus(), 60);
+  }
+
+  function startCollect(){
+    S.question = $("qInput").value.trim();
+    S.phase = "collect";
+    S.roundLimit = S.limit;
+    S.timeUp = false;
+    $("qEditWrap").hidden = true;
+    $("qLiveWrap").hidden = false;
+    $("qLive").textContent = S.question || "문제는 칠판이나 화면을 봐 주세요";
+    $("statusStrip").hidden = false;
+    S.t0 = Date.now();
+    startTimer();
+    renderAll();
+  }
+
+  function renderTimer(){
+    const left = Math.max(0, S.roundLimit*1000 - (Date.now()-S.t0));
+    const s = Math.ceil(left/1000);
+    const txt = String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+    const warn = !S.timeUp && s <= 10;
+    const el = $("timer");
+    el.textContent = txt;
+    el.classList.toggle("warn", warn);
+    el.classList.toggle("over", S.timeUp);
+    const gv = $("gvTimer");
+    if(gv){ gv.textContent = txt; gv.classList.toggle("warn", warn || S.timeUp); }
+    return left;
+  }
+
+  function startTimer(){
+    stopTimer();
+    renderTimer();
+    S.tick = setInterval(()=>{
+      if(renderTimer() <= 0) timeUp();
+    }, 200);
+  }
+  function stopTimer(){ if(S.tick){ clearInterval(S.tick); S.tick = null; } }
+
+  function timeUp(){
+    stopTimer();
+    S.timeUp = true;
+    closeModal();
+    renderTimer();
+    renderAll();
+    toast("시간 종료! 더 이상 제출할 수 없어요.");
+  }
+
+  function extendTime(sec){
+    S.roundLimit += sec;
+    S.timeUp = false;
+    startTimer();
+    renderAll();
+    toast(sec + "초 더 주었어요.");
+  }
+
+  function submitAnswer(gid, text){
+    if(S.subs[gid] || S.timeUp) return;
+    const order = Object.keys(S.subs).length + 1;
+    S.subs[gid] = {text:text, order:order, ms:Date.now()-S.t0, correct:null, pts:0, manual:false};
+    const done = Object.keys(S.subs).length === S.groups.length;
+    if(done){ stopTimer(); S.timeUp = true; renderTimer(); }
+    renderAll();
+    const g = S.groups.find(x=>x.id===gid);
+    toast(g.name + " 제출 완료 · " + order + "번째" + (done ? " · 모든 조 제출!" : ""));
+  }
+
+  function clearSubmission(gid){
+    if(!S.subs[gid]) return;
+    delete S.subs[gid];
+    // 남은 제출들의 순서를 다시 매김
+    Object.values(S.subs)
+      .sort((a,b)=>a.ms-b.ms)
+      .forEach((s,i)=>{ s.order = i+1; });
+    renderAll();
+  }
+
+  function revealAll(){
+    S.phase = "reveal";
+    S.flipDone = false;
+    stopTimer();
+    computePoints();
+    renderAll();
+    // 제출 순서대로 한 장씩 뒤집기
+    const cards = Array.from(document.querySelectorAll(".card"));
+    cards.sort((a,b)=> Number(a.dataset.order||99) - Number(b.dataset.order||99));
+    cards.forEach((c,i)=>{
+      setTimeout(()=> c.classList.add("flipped"), 220*i + 80);
+    });
+    setTimeout(()=>{ S.flipDone = true; renderCards(); }, 220*cards.length + 700);
+  }
+
+  function computePoints(){
+    const list = Object.entries(S.subs).map(([gid,s])=>({gid:gid, s:s}))
+                  .sort((a,b)=>a.s.order-b.s.order);
+    let rank = 0;
+    list.forEach(item=>{
+      const s = item.s;
+      if(s.manual) return;
+      if(S.mode === "correct"){
+        if(s.correct === true){ rank++; s.pts = pointFor(rank); }
+        else s.pts = 0;
+      }else{
+        s.pts = (s.correct === false) ? 0 : pointFor(s.order);
       }
-      var showKey = (ST.phase === "reveal" && ST.answer);
-      $("aLive").hidden = !showKey;
-      if(showKey) $("aLive").innerHTML = '정답 · <b style="color:var(--mint)">' + esc(ST.answer) + '</b>';
-    }
+    });
+  }
+  function pointFor(rank){
+    if(!S.points.length) return 0;
+    return Number(S.points[Math.min(rank, S.points.length) - 1]) || 0;
+  }
+
+  function allGraded(){
+    const vals = Object.values(S.subs);
+    return vals.length > 0 && vals.every(s => s.correct !== null);
+  }
+
+  function saveRound(){
+    const rows = S.groups.map(g=>{
+      const s = S.subs[g.id];
+      return {
+        gid:g.id, name:g.name,
+        order: s ? s.order : null,
+        text: s ? s.text : "",
+        correct: s ? s.correct : null,
+        pts: s ? Number(s.pts)||0 : 0
+      };
+    });
+    rows.forEach(r=>{
+      const g = S.groups.find(x=>x.id===r.gid);
+      if(g) g.total += r.pts;
+    });
+    S.history.push({round:S.round, question:S.question, rows:rows});
+    S.round++;
+    newRoundUI();
+    toast("라운드 " + (S.round-1) + " 점수가 합산됐어요.");
+  }
+
+  function finish(){
+    S.phase = "result";
+    stopTimer();
+    renderResult();
+    show("result");
+    renderTray();
+    $("roundChip").hidden = true;
+  }
+
+  /* ─────────── 렌더링 ─────────── */
+  function renderAll(){
+    $("roundNo").textContent = S.round;
+    $("phaseText").textContent = phaseLabel();
     renderCards();
     renderRail();
-    renderLinks();
     renderTray();
-    var n = Object.keys(ST.subs).length;
-    $("subCount").textContent = n + " / " + ST.groups.length;
-    $("liveHint").textContent = collecting
-      ? (ST.closed ? "제출 마감" : "제한 시간 " + ST.roundLimit + "초")
-      : "정답 공개됨 · 채점해 주세요";
-    tickTimer();
+    if(S.view === "group") renderGroupView();
+    const n = Object.keys(S.subs).length;
+    $("subCount").textContent = n + " / " + S.groups.length;
+    const hint = $("liveHint");
+    if(hint){
+      if(S.phase === "collect"){
+        hint.textContent = S.timeUp
+          ? (n === S.groups.length ? "모든 조 제출 완료" : "시간 종료 · 제출 마감")
+          : "제한 시간 " + S.roundLimit + "초";
+      }else if(S.phase === "reveal"){
+        hint.textContent = "정답 공개됨 · 채점해 주세요";
+      }
+    }
   }
-
-  function drawSetup(){
-    var box = $("groupList"); box.innerHTML = "";
-    draft.names.forEach(function(nm, i){
-      var row = document.createElement("div"); row.className = "grouprow";
-      row.innerHTML = '<span class="num">'+String(i+1).padStart(2,"0")+'</span>';
-      var inp = document.createElement("input");
-      inp.type="text"; inp.value=nm; inp.maxLength=18;
-      inp.addEventListener("input", function(e){ draft.names[i] = e.target.value; });
-      row.appendChild(inp);
-      var del = document.createElement("button");
-      del.className="del"; del.type="button"; del.textContent="×";
-      del.addEventListener("click", function(){
-        if(draft.names.length<=2) return toast("조는 2개 이상 있어야 해요.");
-        draft.names.splice(i,1); drawSetup();
-      });
-      row.appendChild(del); box.appendChild(row);
-    });
-    $("groupCount").textContent = "모두 " + draft.names.length + "개 조";
-    var pg = $("pointGrid"); pg.innerHTML = "";
-    while(draft.points.length < draft.names.length){
-      var r = draft.points.length + 1;
-      draft.points.push([30,20,10][r-1] != null ? [30,20,10][r-1] : 5);
-    }
-    draft.points = draft.points.slice(0, draft.names.length);
-    draft.points.forEach(function(p,i){
-      var cell = document.createElement("div"); cell.className="pointcell";
-      cell.innerHTML = '<span>'+(i+1)+'등</span>';
-      var inp=document.createElement("input");
-      inp.type="number"; inp.value=p; inp.min="0";
-      inp.addEventListener("input", function(e){ draft.points[i]=Number(e.target.value)||0; });
-      cell.appendChild(inp); pg.appendChild(cell);
-    });
-  }
-  $("addGroup").addEventListener("click", function(){
-    if(draft.names.length>=16) return toast("조는 16개까지 만들 수 있어요.");
-    draft.names.push((draft.names.length+1)+"조"); drawSetup();
-  });
-  document.querySelectorAll('input[name=mode]').forEach(function(r){
-    r.addEventListener("change", function(e){ draft.mode = e.target.value; });
-  });
-  $("limitInput").addEventListener("input", function(e){
-    var v = Number(e.target.value); draft.limit = (v>=5 && v<=600) ? Math.round(v) : 30;
-  });
-  var pickIdx = null, manualMode = false;
-
-  function renderNextQuestion(){
-    var bank = ST.bank || [];
-    var idx = (pickIdx === null) ? (ST.bankIdx || 0) : pickIdx;
-    var box = $("bankNext");
-
-    if(bank.length === 0){
-      box.hidden = true;
-      $("manualBar").hidden = false;
-      return;
-    }
-    box.hidden = false;
-    box.innerHTML = "";
-    var wrap = document.createElement("div");
-    wrap.className = "nextq";
-
-    if(idx >= bank.length){
-      wrap.innerHTML = '<p class="eyebrow">question bank</p>' +
-        '<p class="bank-empty">미리 넣어 둔 ' + bank.length + '문제를 모두 냈어요.<br>' +
-        '아래에 직접 적거나, 위 <b>문제 관리</b>에서 더 넣어 주세요.</p>';
-      var again = document.createElement("button");
-      again.className = "btn btn-ghost btn-sm"; again.type = "button";
-      again.textContent = "처음 문제부터 다시";
-      again.style.marginTop = "12px";
-      again.addEventListener("click", function(){ pickIdx = null; act("setBankIdx", { idx: 0 }); });
-      wrap.appendChild(again);
-      box.appendChild(wrap);
-      $("manualBar").hidden = false;
-      return;
-    }
-
-    var it = bank[idx];
-    wrap.innerHTML = '<p class="eyebrow">다음 문제 ' + (idx+1) + ' / ' + bank.length + '</p>' +
-      '<p class="qtext">' + esc(it.q) + '</p>' +
-      (it.a ? '<p class="akey">정답 · ' + esc(it.a) + ' <span style="color:#7d938e">(조별 화면에는 공개 후에만 보입니다)</span></p>' : '');
-
-    var prev = mediaBox(it.m, true);
-    if(prev) wrap.appendChild(prev);
-
-    var row = document.createElement("div");
-    row.className = "row";
-    function add(label, cls, fn){
-      var b = document.createElement("button");
-      b.className = "btn " + cls; b.type = "button"; b.textContent = label;
-      b.addEventListener("click", fn);
-      row.appendChild(b);
-    }
-    add("이 문제로 시작", "btn-primary", function(){ act("startRound", { idx: idx }); });
-    add("건너뛰기", "btn-ghost btn-sm", function(){ pickIdx = null; act("setBankIdx", { idx: idx + 1 }); });
-    add(manualMode ? "직접 입력 닫기" : "직접 입력", "btn-ghost btn-sm", function(){
-      manualMode = !manualMode; renderNextQuestion();
-    });
-    wrap.appendChild(row);
-
-    if(bank.length > 1){
-      var pickWrap = document.createElement("div");
-      pickWrap.style.marginTop = "14px";
-      pickWrap.innerHTML = '<label class="field">다른 문제 고르기</label>';
-      var sel = document.createElement("select");
-      bank.forEach(function(b, i){
-        var o = document.createElement("option");
-        o.value = i;
-        o.textContent = (i+1) + ". " + (b.q.length > 46 ? b.q.slice(0,46) + "…" : b.q);
-        if(i === idx) o.selected = true;
-        sel.appendChild(o);
-      });
-      sel.addEventListener("change", function(e){ pickIdx = Number(e.target.value); renderNextQuestion(); });
-      pickWrap.appendChild(sel);
-      wrap.appendChild(pickWrap);
-    }
-    box.appendChild(wrap);
-    $("manualBar").hidden = !manualMode;
-  }
-
-  function startManual(){
-    act("startRound", { question: $("qInput").value.trim(), answer: $("aInput").value.trim() });
-  }
-  $("startCollect").addEventListener("click", startManual);
-  $("qInput").addEventListener("keydown", function(e){ if(e.key==="Enter") startManual(); });
-  $("aInput").addEventListener("keydown", function(e){ if(e.key==="Enter") startManual(); });
 
   function renderCards(){
-    var box = $("cards"); box.innerHTML = "";
-    var revealing = (ST.phase === "reveal");
-    if(revealing && lastRevealRound !== ST.round){ flipDone = false; }
-    ST.groups.forEach(function(g){
-      var s = ST.subs[g.id];
-      var card = document.createElement("div");
+    const box = $("cards");
+    box.innerHTML = "";
+    S.groups.forEach(g=>{
+      const s = S.subs[g.id];
+      const canSubmit = (S.phase === "collect" && !S.timeUp);
+      const card = document.createElement("div");
       card.className = "card" + (s ? " submitted" : "");
+      if(!canSubmit) card.classList.add("locked");
       card.dataset.order = s ? s.order : 99;
 
-      var inner = document.createElement("div"); inner.className = "card-inner";
-      var back = document.createElement("div"); back.className = "face face-back";
+      const inner = document.createElement("div");
+      inner.className = "card-inner";
+
+      /* 뒷면 */
+      const back = document.createElement("div");
+      back.className = "face face-back";
       if(s){
-        back.innerHTML = '<div class="order-badge">'+s.order+'<sub>번째</sub></div>'+
-          '<div class="gname">'+esc(g.name)+'</div>'+
-          '<div class="state">제출 완료</div><div class="elapsed">'+fmtMs(s.ms)+'</div>';
+        back.innerHTML =
+          '<div class="order-badge">'+s.order+'<sub>번째</sub></div>' +
+          '<div class="gname">'+esc(g.name)+'</div>' +
+          '<div class="state">제출 완료</div>' +
+          '<div class="elapsed">'+fmtMs(s.ms)+'</div>';
+        if(S.phase === "collect"){
+          const x = document.createElement("button");
+          x.className = "clear-x"; x.type = "button"; x.textContent = "×";
+          x.title = "제출 취소";
+          x.addEventListener("click", ev=>{ ev.stopPropagation(); clearSubmission(g.id); });
+          back.appendChild(x);
+        }
       }else{
-        back.innerHTML = '<div class="gname">'+esc(g.name)+'</div>'+
-          '<div class="state">'+(ST.phase==="collect" ? (ST.closed?"시간 종료":"기다리는 중") : "대기")+'</div>';
+        back.innerHTML =
+          '<div class="gname">'+esc(g.name)+'</div>' +
+          '<div class="state">' + (canSubmit ? "눌러서 정답 적기"
+                : (S.phase==="collect" && S.timeUp ? "시간 종료" : "대기 중")) + '</div>';
+      }
+      if(canSubmit && !s){
+        back.setAttribute("role","button"); back.tabIndex = 0;
+        const open = ()=> openModal(g.id);
+        back.addEventListener("click", open);
+        back.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); open(); } });
       }
       inner.appendChild(back);
 
-      var front = document.createElement("div"); front.className = "face face-front";
-      front.innerHTML = '<div class="fhead"><span class="gname">'+esc(g.name)+'</span>'+
+      /* 앞면 */
+      const front = document.createElement("div");
+      front.className = "face face-front";
+      const head = document.createElement("div");
+      head.className = "fhead";
+      head.innerHTML = '<span class="gname">'+esc(g.name)+'</span>' +
         (s ? '<span class="rank-pill">'+s.order+'번째 · '+fmtMs(s.ms)+'</span>'
-           : '<span class="rank-pill none">미제출</span>')+'</div>';
-      var ans = document.createElement("div");
+           : '<span class="rank-pill none">미제출</span>');
+      front.appendChild(head);
+
+      const ans = document.createElement("div");
       ans.className = "answer" + (s && s.text ? "" : " empty");
       ans.textContent = s ? (s.text || "(빈 칸으로 제출)") : "답을 내지 않았어요";
       front.appendChild(ans);
 
       if(s){
-        var foot = document.createElement("div"); foot.className = "ffoot";
-        var bo = document.createElement("button");
-        bo.className = "mark" + (s.correct===true?" on-o":""); bo.type="button"; bo.textContent="O";
-        bo.addEventListener("click", function(){
-          act("grade", { gid:g.id, correct: (s.correct===true ? null : true) });
-        });
-        var bx = document.createElement("button");
-        bx.className = "mark" + (s.correct===false?" on-x":""); bx.type="button"; bx.textContent="X";
-        bx.addEventListener("click", function(){
-          act("grade", { gid:g.id, correct: (s.correct===false ? null : false) });
-        });
+        const foot = document.createElement("div");
+        foot.className = "ffoot";
+        const bo = document.createElement("button");
+        bo.className = "mark" + (s.correct===true ? " on-o" : ""); bo.type="button";
+        bo.textContent = "O"; bo.title = "정답 처리";
+        bo.addEventListener("click", ()=>{ s.correct = (s.correct===true? null : true); s.manual=false; computePoints(); renderAll(); });
+        const bx = document.createElement("button");
+        bx.className = "mark" + (s.correct===false ? " on-x" : ""); bx.type="button";
+        bx.textContent = "X"; bx.title = "오답 처리";
+        bx.addEventListener("click", ()=>{ s.correct = (s.correct===false? null : false); s.manual=false; computePoints(); renderAll(); });
         foot.appendChild(bo); foot.appendChild(bx);
-        var pt = document.createElement("input");
-        pt.type="number"; pt.className="pt-input"; pt.value=s.pts; pt.min="0";
-        pt.addEventListener("change", function(e){
-          act("setPoints", { gid:g.id, pts: Number(e.target.value)||0 });
-        });
-        var lb = document.createElement("span"); lb.className="pt-label"; lb.textContent="점";
+        const pt = document.createElement("input");
+        pt.type="number"; pt.className="pt-input"; pt.value = s.pts; pt.min="0";
+        pt.setAttribute("aria-label", g.name+" 점수");
+        pt.addEventListener("input", e=>{ s.pts = Number(e.target.value)||0; s.manual = true; renderRail(); });
+        const lb = document.createElement("span");
+        lb.className="pt-label"; lb.textContent="점";
         foot.appendChild(pt); foot.appendChild(lb);
         front.appendChild(foot);
       }
       inner.appendChild(front);
       card.appendChild(inner);
-      if(revealing && flipDone) card.classList.add("flipped");
+      if(S.phase === "reveal" && S.flipDone) card.classList.add("flipped");
       box.appendChild(card);
     });
-
-    if(revealing && lastRevealRound !== ST.round){
-      lastRevealRound = ST.round;
-      var list = Array.prototype.slice.call(document.querySelectorAll(".card"));
-      list.sort(function(a,b){ return Number(a.dataset.order)-Number(b.dataset.order); });
-      list.forEach(function(c,i){ setTimeout(function(){ c.classList.add("flipped"); }, 220*i+80); });
-      setTimeout(function(){
-        flipDone = true;
-        if(ST && ST.phase === "reveal") renderCards();
-      }, 220*list.length + 700);
-    }
   }
 
   function renderRail(){
-    var box = $("railList"); box.innerHTML = "";
-    ST.groups.slice().sort(function(a,b){ return b.total-a.total; }).forEach(function(g,i){
-      var s = ST.subs[g.id];
-      var row = document.createElement("div"); row.className="rank-row";
-      row.innerHTML = '<span class="pos">'+(i+1)+'</span><span class="nm">'+esc(g.name)+'</span>'+
-        (ST.phase==="reveal" && s && s.pts ? '<span class="delta">+'+s.pts+'</span>' : '')+
+    const box = $("railList");
+    box.innerHTML = "";
+    const ranked = S.groups.slice().sort((a,b)=>b.total-a.total);
+    ranked.forEach((g,i)=>{
+      const s = S.subs[g.id];
+      const row = document.createElement("div");
+      row.className = "rank-row";
+      row.innerHTML =
+        '<span class="pos">'+(i+1)+'</span>' +
+        '<span class="nm">'+esc(g.name)+'</span>' +
+        (S.phase==="reveal" && s && s.pts ? '<span class="delta">+'+s.pts+'</span>' : '') +
         '<span class="sc">'+g.total+'</span>';
       box.appendChild(row);
     });
   }
 
-  function renderLinks(){
-    var box = $("linkList");
-    var claimed = ST.claimed || [];
-    var key = ST.groups.length + "|" + claimed.join(",");
-    if(box.dataset.done === key) return;
-    box.dataset.done = key;
-    box.innerHTML = "";
-    ST.groups.forEach(function(g){
-      var on = claimed.indexOf(g.id) >= 0;
-      var row = document.createElement("div"); row.className="linkrow";
-      row.innerHTML = '<span class="nm">' + (on ? '<span style="color:var(--mint)">●</span> ' : '<span style="color:#5c706b">○</span> ') + esc(g.name)+'</span>';
-      var b = document.createElement("button");
-      b.className="btn btn-ghost btn-sm"; b.type="button"; b.textContent="링크 복사";
-      b.addEventListener("click", function(){
-        var url = (BOOT.webUrl || "") + "?g=" + g.id;
-        if(!BOOT.webUrl) return toast("주소를 아직 못 받았어요. 잠시 뒤 다시 눌러 주세요.");
-        var ta=document.createElement("textarea"); ta.value=url; document.body.appendChild(ta);
-        ta.select(); try{ document.execCommand("copy"); toast(g.name+" 링크를 복사했어요."); }
-        catch(err){ toast(url); } document.body.removeChild(ta);
-      });
-      row.appendChild(b); box.appendChild(row);
-    });
-    var rel = document.createElement("button");
-    rel.className = "btn btn-ghost btn-sm"; rel.type = "button";
-    rel.textContent = "접속 기기 모두 해제";
-    rel.style.marginTop = "10px";
-    rel.addEventListener("click", function(){
-      if(confirm("모든 조의 기기 연결을 끊습니다.\n각 조는 화면을 새로고침한 뒤 다시 조를 골라야 해요. 계속할까요?"))
-        act("clearClaims");
-    });
-    box.appendChild(rel);
-  }
-
   function renderTray(){
-    var msg=$("trayMsg"), btns=$("trayBtns");
-    btns.innerHTML="";
-    function add(label, cls, fn, disabled){
-      var b=document.createElement("button");
-      b.className="btn "+cls; b.textContent=label; b.type="button";
-      if(disabled) b.disabled=true; else b.addEventListener("click", fn);
+    const msg = $("trayMsg"), btns = $("trayBtns");
+    btns.innerHTML = "";
+    const add = (label, cls, fn, disabled)=>{
+      const b = document.createElement("button");
+      b.className = "btn " + cls; b.textContent = label; b.type="button";
+      if(disabled) b.disabled = true; else b.addEventListener("click", fn);
       btns.appendChild(b);
-    }
-    if(ST.phase==="setup"){
-      msg.textContent="조 이름과 점수 규칙을 정한 뒤 시작하세요.";
-      add("수업 시작","btn-primary",function(){
-        act("setup",{names:draft.names, points:draft.points, mode:draft.mode, limit:draft.limit});
-      });
-    }else if(ST.phase==="ready"){
-      msg.textContent="문제를 적고 '제출 받기 시작'을 누르면 조별 화면이 열립니다.";
-      if(ST.hasHistory) add("결과 보기","btn-ghost",function(){ act("finish"); });
-      add("처음부터 다시","btn-ghost",function(){
-        if(confirm("점수와 기록이 모두 지워집니다. 계속할까요?")) act("reset");
-      });
-    }else if(ST.phase==="collect"){
-      var n=Object.keys(ST.subs).length, all=(n===ST.groups.length);
-      var over = ST.closed || timeLeft()<=0;
-      msg.textContent = over ? (all ? "모든 조가 제출했어요. 정답을 공개하세요."
-                                   : "시간이 끝났어요. 남은 조는 미제출로 처리됩니다.")
-                             : n+"개 조가 냈어요. 답은 아직 아무에게도 보이지 않습니다.";
-      if(over && !all) add("15초 더 주기","btn-ghost",function(){ act("extend",{sec:15}); });
-      if(!over) add("지금 마감","btn-ghost",function(){ act("closeNow"); });
-      if(over && n===0) add("이 문제 건너뛰기","btn-ghost",function(){ act("skipRound"); });
-      add("정답 확인하기","btn-primary",function(){ act("reveal"); }, n===0);
-    }else if(ST.phase==="reveal"){
-      var subs=Object.keys(ST.subs).map(function(k){ return ST.subs[k]; });
-      var graded = subs.length>0 && subs.every(function(x){ return x.correct!==null; });
-      msg.textContent = graded ? "채점이 끝났어요. 점수를 합산하고 다음 문제로 넘어가세요."
-                               : "각 카드의 O / X를 눌러 채점해 주세요.";
-      if(ST.answer) add("정답과 대조해 자동 채점","btn-ghost",function(){ act("autoGrade"); });
-      add("모두 정답 처리","btn-ghost",function(){ act("allCorrect"); });
-      add("점수 합산하고 다음 문제","btn-primary",function(){ act("saveRound"); }, !graded);
-    }else if(ST.phase==="result"){
-      msg.textContent="수고했어요! 결과를 구글 시트로 남길 수 있습니다.";
-      add("결과 시트 만들기","btn-ghost",function(){
-        $("exportMsg").textContent="시트를 만드는 중…";
-        google.script.run.withSuccessHandler(function(r){
-          if(r && r.ok){ $("exportMsg").innerHTML='시트가 만들어졌어요 → <a href="'+r.url+'" target="_blank" style="color:var(--marigold)">결과 시트 열기</a>'; }
-          else $("exportMsg").textContent="시트를 만들지 못했어요.";
-        }).apiExport(PIN);
-      });
-      add("퀴즈 이어서 하기","btn-primary",function(){ act("resume"); });
-    }
-  }
-
-  function loadHistory(){
-    historyLoaded = ST.rev;
-    google.script.run.withSuccessHandler(function(r){
-      if(!r || !r.ok) return;
-      var ranked = r.groups.slice().sort(function(a,b){ return b.total-a.total; });
-      var pod=$("podium"); pod.innerHTML="";
-      ranked.forEach(function(g,i){
-        var d=document.createElement("div");
-        d.className="pod"+(i<3?" p"+(i+1):"");
-        d.innerHTML='<div class="medal">'+(i+1)+'ST PLACE</div><div class="nm">'+esc(g.name)+
-          '</div><div class="sc">'+g.total+'<small>점</small></div>';
-        pod.appendChild(d);
-      });
-      var t=$("historyTable"); t.innerHTML="";
-      var head=document.createElement("tr");
-      head.innerHTML="<th>라운드</th><th>문제</th><th>정답</th><th>조</th><th>순서</th><th>제출한 답</th><th>채점</th><th>점수</th>";
-      t.appendChild(head);
-      r.history.forEach(function(h){
-        h.rows.slice().sort(function(a,b){ return (a.order||99)-(b.order||99); }).forEach(function(x,i){
-          var tr=document.createElement("tr");
-          var cls = x.correct===true?"o":x.correct===false?"x":"n";
-          var txt = x.correct===true?"O":x.correct===false?"X":"–";
-          tr.innerHTML="<td>"+(i===0?h.round:"")+"</td><td>"+(i===0?esc(h.question||"—"):"")+"</td>"+
-            '<td class="ans" style="color:var(--mint)">'+(i===0?esc(h.answer||"—"):"")+"</td>"+
-            "<td>"+esc(x.name)+'</td><td class="num">'+(x.order?x.order+"번째":"미제출")+"</td>"+
-            '<td class="ans">'+esc(x.text||"—")+'</td><td><span class="ox '+cls+'">'+txt+"</span></td>"+
-            '<td class="num">'+x.pts+"</td>";
-          t.appendChild(tr);
-        });
-      });
-    }).apiHistory(PIN);
-  }
-
-  /* ═══════ 조별 화면 ═══════ */
-  function renderGroup(){
-    if(ST.phase === "setup"){
-      show("pick");
-      $("pickGrid").innerHTML = "";
-      $("pickMsg").textContent = "선생님이 조를 만드는 중이에요. 잠시만 기다려 주세요.";
-      return;
-    }
-    if(!myGid || !ST.me){
-      show("pick");
-      $("pickMsg").textContent = deniedMsg;
-      var grid=$("pickGrid");
-      var key = ST.groupNames.length + "|" + takenList.join(",");
-      if(grid.dataset.n !== key){
-        grid.dataset.n = key;
-        grid.innerHTML="";
-        ST.groupNames.forEach(function(g){
-          var used = takenList.indexOf(g.id) >= 0;
-          var b=document.createElement("button");
-          b.className="pickbtn"; b.type="button";
-          b.textContent=g.name;
-          if(used){
-            b.disabled = true;
-            b.style.opacity = ".4";
-            b.innerHTML = esc(g.name) + '<div style="font-family:var(--kr);font-size:12px;font-weight:400;color:var(--slate);margin-top:6px">다른 기기가 사용 중</div>';
-          }else{
-            b.addEventListener("click", function(){ claimGroup(g.id, b); });
-          }
-          grid.appendChild(b);
-        });
+    };
+    if(S.phase === "setup"){
+      msg.textContent = "조 이름과 점수 규칙을 정한 뒤 시작하세요.";
+      add("수업 시작", "btn-primary", startClass);
+    }else if(S.phase === "ready"){
+      msg.textContent = "문제를 적고 '제출 받기 시작'을 누르면 각 조 카드가 열립니다.";
+      if(S.history.length) add("결과 보기", "btn-ghost", finish);
+    }else if(S.phase === "collect"){
+      const n = Object.keys(S.subs).length;
+      const all = n === S.groups.length;
+      if(S.timeUp){
+        msg.textContent = all ? "모든 조가 제출했어요. 정답을 공개하세요."
+                              : "시간이 끝났어요. 남은 조는 미제출로 처리됩니다.";
+        if(!all) add("15초 더 주기", "btn-ghost", ()=>extendTime(15));
+        if(n === 0) add("이 문제 건너뛰기", "btn-ghost", newRoundUI);
+      }else{
+        msg.textContent = n ? (n + "개 조가 냈어요. 답은 아직 아무에게도 보이지 않습니다.")
+                            : "각 조가 자기 카드를 눌러 정답을 적습니다.";
       }
+      add("정답 확인하기", "btn-primary", revealAll, n === 0);
+    }else if(S.phase === "reveal"){
+      const graded = allGraded();
+      msg.textContent = graded ? "채점이 끝났어요. 점수를 합산하고 다음 문제로 넘어가세요."
+                               : "각 카드의 O / X를 눌러 채점해 주세요. 점수 칸은 직접 고칠 수 있어요.";
+      add("모두 정답 처리", "btn-ghost", ()=>{
+        Object.values(S.subs).forEach(s=>{ s.correct = true; s.manual=false; });
+        computePoints(); renderAll();
+      });
+      add("점수 합산하고 다음 문제", "btn-primary", saveRound, !graded);
+    }else if(S.phase === "result"){
+      msg.textContent = "수고했어요! 기록을 CSV로 저장할 수 있습니다.";
+      add("결과 CSV 내려받기", "btn-ghost", exportCSV);
+      add("퀴즈 이어서 하기", "btn-primary", ()=>{
+        $("roundChip").hidden = false; show("board"); newRoundUI();
+      });
+    }
+  }
+
+  function renderResult(){
+    const ranked = S.groups.slice().sort((a,b)=>b.total-a.total);
+    const pod = $("podium"); pod.innerHTML = "";
+    ranked.forEach((g,i)=>{
+      const d = document.createElement("div");
+      d.className = "pod" + (i<3 ? " p"+(i+1) : "");
+      d.innerHTML = '<div class="medal">'+(i+1)+'ST PLACE</div>' +
+                    '<div class="nm">'+esc(g.name)+'</div>' +
+                    '<div class="sc">'+g.total+'<small>점</small></div>';
+      pod.appendChild(d);
+    });
+
+    const t = $("historyTable"); t.innerHTML = "";
+    const head = document.createElement("tr");
+    head.innerHTML = "<th>라운드</th><th>문제</th><th>조</th><th>순서</th><th>제출한 답</th><th>채점</th><th>점수</th>";
+    t.appendChild(head);
+    S.history.forEach(h=>{
+      h.rows.slice().sort((a,b)=>(a.order||99)-(b.order||99)).forEach((r,i)=>{
+        const tr = document.createElement("tr");
+        const okCls = r.correct===true ? "o" : r.correct===false ? "x" : "n";
+        const okTxt = r.correct===true ? "O" : r.correct===false ? "X" : "–";
+        tr.innerHTML =
+          "<td>"+(i===0 ? h.round : "")+"</td>" +
+          "<td>"+(i===0 ? esc(h.question||"—") : "")+"</td>" +
+          "<td>"+esc(r.name)+"</td>" +
+          '<td class="num">'+(r.order ? r.order+"번째" : "미제출")+"</td>" +
+          '<td class="ans">'+esc(r.text||"—")+"</td>" +
+          '<td><span class="ox '+okCls+'">'+okTxt+"</span></td>" +
+          '<td class="num">'+r.pts+"</td>";
+        t.appendChild(tr);
+      });
+    });
+    const tot = document.createElement("tr");
+    tot.className = "total-row";
+    tot.innerHTML = '<td colspan="6">총점</td><td class="num">' +
+      S.groups.reduce((a,g)=>a+g.total,0) + "</td>";
+    t.appendChild(tot);
+  }
+
+  /* ─────────── 조별 화면 ─────────── */
+  function openGroupView(){
+    S.view = "group";
+    show("group");
+    renderGroupView();
+  }
+  function exitGroupView(){
+    S.view = "teacher";
+    S.viewGid = null;
+    show(S.phase === "result" ? "result" : "board");
+    renderAll();
+  }
+
+  function renderGroupView(){
+    const pick = $("gvPick"), board = $("gvBoard");
+    if(!S.viewGid){
+      $("gvBack").hidden = true;
+      pick.hidden = false; board.hidden = true;
+      const grid = $("pickGrid"); grid.innerHTML = "";
+      S.groups.forEach(g=>{
+        const b = document.createElement("button");
+        b.className = "pickbtn"; b.type = "button"; b.textContent = g.name;
+        b.addEventListener("click", ()=>{ S.viewGid = g.id; renderGroupView(); });
+        grid.appendChild(b);
+      });
       return;
     }
-    show("group");
+    const g = S.groups.find(x=>x.id === S.viewGid);
+    if(!g){ S.viewGid = null; return renderGroupView(); }
 
-    var me = ST.me, s = me.sub, over = ST.closed || timeLeft()<=0;
-    var board = $("gvBoard");
-    var key = [ST.phase, ST.round, s?1:0, s?s.correct:null, s?s.pts:0, over?1:0].join("|");
-    if(board.dataset.key === key) return;   // 입력 중 화면이 튀지 않도록
-    board.dataset.key = key;
+    $("gvBack").hidden = false;
+    pick.hidden = true; board.hidden = false;
+    const s = S.subs[g.id];
     board.innerHTML = "";
 
-    var card = document.createElement("div"); card.className="gv-card";
-    card.innerHTML = '<div class="gv-head"><span class="nm">'+esc(me.name)+
-      '</span><span class="sc">누적 <b>'+me.total+'</b>점</span></div>';
+    const card = document.createElement("div");
+    card.className = "gv-card";
+    const head = document.createElement("div");
+    head.className = "gv-head";
+    head.innerHTML = '<span class="nm">'+esc(g.name)+'</span>' +
+                     '<span class="sc">누적 <b>'+g.total+'</b>점</span>';
+    card.appendChild(head);
 
-    if(ST.phase === "result"){
+    if(S.phase === "result"){
+      const rank = S.groups.slice().sort((a,b)=>b.total-a.total).findIndex(x=>x.id===g.id) + 1;
       card.insertAdjacentHTML("beforeend",
-        '<p class="gv-msg">퀴즈가 끝났어요</p><div class="gv-big">'+me.rank+'등 · '+me.total+'점</div>');
-      board.appendChild(card); return;
+        '<p class="gv-msg">퀴즈가 끝났어요</p>' +
+        '<div class="gv-big">'+rank+'등 · '+g.total+'점</div>');
+      board.appendChild(card);
+      return;
     }
 
-    card.insertAdjacentHTML("beforeend",
-      '<p class="gv-q'+(ST.question?"":" none")+'">'+
-      esc(ST.question || (ST.phase==="ready" ? "선생님이 다음 문제를 준비하고 있어요." : "문제는 칠판을 봐 주세요."))+'</p>');
+    const q = document.createElement("p");
+    q.className = "gv-q" + (S.question ? "" : " none");
+    q.textContent = S.question ||
+      (S.phase === "ready" ? "선생님이 다음 문제를 준비하고 있어요." : "문제는 칠판을 봐 주세요.");
+    card.appendChild(q);
 
-    var gmb = mediaBox(ST.media);
-    if(gmb) card.appendChild(gmb);
-
-    if(ST.phase === "reveal" && ST.answer){
+    if(S.phase === "ready"){
       card.insertAdjacentHTML("beforeend",
-        '<p class="gv-msg" style="margin-bottom:12px">정답 · <b style="color:var(--board);font-size:17px">'+
-        esc(ST.answer)+'</b></p>');
+        '<p class="gv-msg">문제가 시작되면 여기에 답을 적을 수 있어요.</p>');
     }
-
-    if(ST.phase === "ready"){
-      card.insertAdjacentHTML("beforeend",'<p class="gv-msg">문제가 시작되면 여기에 답을 적을 수 있어요.</p>');
-    }
-    else if(ST.phase === "collect" && !s && !over){
-      card.insertAdjacentHTML("beforeend",'<div class="gv-timer" id="gvTimer">--:--</div>');
-      var ta=document.createElement("textarea");
-      ta.placeholder="Write your answer..."; ta.spellcheck=false;
+    else if(S.phase === "collect" && !s && !S.timeUp){
+      card.insertAdjacentHTML("beforeend", '<div class="gv-timer" id="gvTimer">--:--</div>');
+      card.insertAdjacentHTML("beforeend", '<p class="gv-note"><b>실명·학번은 쓰지 말고</b> 답만 적어 주세요.</p>');
+      const ta = document.createElement("textarea");
+      ta.placeholder = "Write your answer...";
+      ta.autocomplete = "off"; ta.spellcheck = false;
       card.appendChild(ta);
-      var btn=document.createElement("button");
-      btn.className="btn btn-primary"; btn.type="button"; btn.textContent="제출하기";
-      btn.style.marginTop="14px"; btn.style.width="100%";
-      btn.addEventListener("click", function(){
-        btn.disabled=true; btn.textContent="보내는 중…";
-        google.script.run.withSuccessHandler(function(r){
-          if(r && r.ok){ toast(r.order+"번째로 제출했어요!"); refresh(); }
-          else { toast((r&&r.msg)||"제출하지 못했어요."); btn.disabled=false; btn.textContent="제출하기"; refresh(); }
-        }).withFailureHandler(function(){
-          toast("전송 실패. 다시 눌러 주세요."); btn.disabled=false; btn.textContent="제출하기";
-        }).apiSubmit(myGid, ta.value.trim(), myTok);
-      });
-      ta.addEventListener("keydown", function(e){
-        if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); btn.click(); }
+      const btn = document.createElement("button");
+      btn.className = "btn btn-primary"; btn.type = "button";
+      btn.textContent = "제출하기"; btn.style.marginTop = "14px";
+      btn.addEventListener("click", ()=> submitAnswer(g.id, ta.value.trim()));
+      ta.addEventListener("keydown", e=>{
+        if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); btn.click(); }
       });
       card.appendChild(btn);
       board.appendChild(card);
-      ta.focus(); tickTimer(); return;
+      ta.focus();
+      renderTimer();
+      return;
     }
-    else if(ST.phase === "collect" && !s && over){
+    else if(S.phase === "collect" && !s && S.timeUp){
       card.insertAdjacentHTML("beforeend",
-        '<div class="gv-big" style="color:var(--coral)">시간 종료</div>'+
+        '<div class="gv-big" style="color:var(--coral)">시간 종료</div>' +
         '<p class="gv-msg">이번 문제는 제출하지 못했어요. 다음 문제를 기다려 주세요.</p>');
     }
-    else if(s && ST.phase === "collect"){
+    else if(s && S.phase === "collect"){
       card.insertAdjacentHTML("beforeend",
-        '<p class="gv-msg">제출 완료 · '+fmtMs(s.ms)+'</p>'+
-        '<div class="gv-big">'+s.order+'번째</div>'+
-        '<div class="gv-mine">'+esc(s.text || "(빈 칸으로 제출)")+'</div>'+
+        '<p class="gv-msg">제출 완료 · '+fmtMs(s.ms)+'</p>' +
+        '<div class="gv-big">'+s.order+'번째</div>' +
+        '<div class="gv-mine">'+esc(s.text || "(빈 칸으로 제출)")+'</div>' +
         '<p class="gv-msg">선생님이 정답을 공개할 때까지 기다려 주세요.</p>');
     }
-    else if(ST.phase === "reveal"){
+    else if(S.phase === "reveal"){
       if(!s){
-        card.insertAdjacentHTML("beforeend",'<div class="gv-big" style="color:var(--coral)">미제출 · 0점</div>');
-      }else{
-        var cls = s.correct===true?"o":s.correct===false?"x":"n";
-        var mk  = s.correct===true?"O":s.correct===false?"X":"?";
-        var gain= s.correct===null?"채점 중":"+"+s.pts+"점";
         card.insertAdjacentHTML("beforeend",
-          '<p class="gv-msg">'+s.order+'번째 제출 · '+fmtMs(s.ms)+'</p>'+
-          '<div class="gv-mine">'+esc(s.text || "(빈 칸으로 제출)")+'</div>'+
-          '<div class="gv-result"><span class="gv-ox '+cls+'">'+mk+'</span>'+
+          '<div class="gv-big" style="color:var(--coral)">미제출 · 0점</div>');
+      }else{
+        const cls = s.correct === true ? "o" : s.correct === false ? "x" : "n";
+        const mark = s.correct === true ? "O" : s.correct === false ? "X" : "?";
+        const gain = s.correct === null ? "채점 중" : "+" + s.pts + "점";
+        card.insertAdjacentHTML("beforeend",
+          '<p class="gv-msg">'+s.order+'번째 제출 · '+fmtMs(s.ms)+'</p>' +
+          '<div class="gv-mine">'+esc(s.text || "(빈 칸으로 제출)")+'</div>' +
+          '<div class="gv-result"><span class="gv-ox '+cls+'">'+mark+'</span>' +
           '<span class="gv-gain">'+gain+'</span></div>');
       }
     }
     board.appendChild(card);
   }
 
-  /** 조를 고르면 서버에 그 조 자리를 요청합니다. 이미 다른 기기가 있으면 거절됩니다. */
-  function claimGroup(gid, btn){
-    if(btn){ btn.disabled = true; }
-    google.script.run.withSuccessHandler(function(r){
-      if(r && r.ok){
-        deniedMsg = "";
-        myGid = gid;
-        $("gvBoard").dataset.key = "";
-        refresh();
-      }else{
-        deniedMsg = (r && r.msg) || "이 조는 이미 다른 기기가 쓰고 있어요.";
-        toast(deniedMsg);
-        $("pickGrid").dataset.n = "";
-        refresh();
-      }
-    }).withFailureHandler(function(){
-      if(btn) btn.disabled = false;
-      toast("연결이 잠시 끊겼어요. 다시 눌러 주세요.");
-    }).apiClaim(gid, myTok);
-  }
+  $("goGroup").addEventListener("click", openGroupView);
+  $("gvExit").addEventListener("click", exitGroupView);
+  $("gvBack").addEventListener("click", ()=>{ S.viewGid = null; renderGroupView(); });
 
-  function goPick(){
-    onBank = false;
-    var leaving = myGid;
-    myGid = null;
-    deniedMsg = "";
-    $("gvBoard").dataset.key = "";
-    $("pickGrid").dataset.n = "";        // 조 목록을 다시 그리도록
-    if(BOOT.mode === "teacher"){
-      BOOT.mode = "group";
-      PIN = ""; ST = null; rev = -1;
-      $("btnBank").hidden = true;
-      $("roundChip").hidden = true;
-    }
-    show("pick");
-    $("pickMsg").textContent = "조를 골라 주세요.";
-    if(leaving){
-      google.script.run.withSuccessHandler(function(){ refresh(); })
-                       .withFailureHandler(function(){ refresh(); })
-                       .apiRelease(leaving, myTok);
-    }else refresh();
+  /* ─────────── 제출 모달 ─────────── */
+  let modalGid = null;
+  function openModal(gid){
+    modalGid = gid;
+    const g = S.groups.find(x=>x.id===gid);
+    $("modalWho").textContent = g.name;
+    $("modalQ").textContent = S.question || "";
+    $("answerInput").value = "";
+    $("modal").classList.add("on");
+    setTimeout(()=>$("answerInput").focus(), 50);
   }
+  function closeModal(){ $("modal").classList.remove("on"); modalGid = null; }
+  $("modalCancel").addEventListener("click", closeModal);
+  $("modalSubmit").addEventListener("click", ()=>{
+    if(!modalGid) return;
+    submitAnswer(modalGid, $("answerInput").value.trim());
+    closeModal();
+  });
+  $("answerInput").addEventListener("keydown", e=>{
+    if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); $("modalSubmit").click(); }
+  });
+  document.addEventListener("keydown", e=>{ if(e.key === "Escape") closeModal(); });
 
-  $("btnHome").addEventListener("click", function(){
-    if(BOOT.mode === "teacher"){
-      if(!PIN){ goPick(); return; }        // 아직 비밀번호를 넣기 전이면 바로 이동
-      if(!confirm("조 선택 화면으로 나갑니다.\n선생님 화면으로 돌아오려면 비밀번호를 다시 넣어야 해요. 점수와 문제는 그대로 남습니다.")) return;
-      goPick();
-      return;
+  /* ─────────── 모든 기록 지우기 ─────────── */
+  $("resetAll").addEventListener("click", ()=>{
+    if(confirm("지금까지의 모든 조 정보·답변·점수를 완전히 지우고 처음 상태로 돌아갈까요?\n되돌릴 수 없습니다. (필요하면 먼저 결과 CSV를 내려받으세요.)")){
+      location.reload();
     }
-    if(!confirm("조 선택 화면으로 돌아갑니다.\n우리 조 자리가 풀려서 다른 기기가 들어올 수 있어요. 계속할까요?")) return;
-    goPick();
   });
 
-  /* ───────── 남은 시간 표시 ───────── */
-  function tickTimer(){
-    if(!ST) return;
-    var ms = timeLeft();
-    var sec = Math.ceil(ms/1000);
-    var txt = String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
-    var over = (ST.phase!=="collect") || ST.closed || ms<=0;
-    var t=$("timer");
-    if(t && ST.role==="teacher"){
-      t.textContent = txt;
-      t.classList.toggle("warn", !over && sec<=10);
-      t.classList.toggle("over", ST.phase==="collect" && over);
-    }
-    var gv=$("gvTimer");
-    if(gv){ gv.textContent=txt; gv.classList.toggle("warn", over || sec<=10); }
-    if(ST.phase==="collect" && ms<=0 && !ST.closed && lastExpired !== ST.round){
-      lastExpired = ST.round;
-      render();
-    }
+  /* ─────────── CSV ─────────── */
+  function exportCSV(){
+    const q = v => '"' + String(v==null?"":v).replace(/"/g,'""') + '"';
+    const lines = [["라운드","문제","조","제출순서","제출한 답","채점","점수"].map(q).join(",")];
+    S.history.forEach(h=>{
+      h.rows.slice().sort((a,b)=>(a.order||99)-(b.order||99)).forEach(r=>{
+        lines.push([h.round, h.question, r.name, r.order||"미제출", r.text,
+          r.correct===true?"O":r.correct===false?"X":"-", r.pts].map(q).join(","));
+      });
+    });
+    lines.push("");
+    lines.push(["총점"].map(q).join(","));
+    S.groups.slice().sort((a,b)=>b.total-a.total).forEach((g,i)=>{
+      lines.push([(i+1)+"위", g.name, g.total].map(q).join(","));
+    });
+    const blob = new Blob(["\uFEFF"+lines.join("\n")], {type:"text/csv;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "정답보드판_결과.csv";
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 1500);
   }
-  setInterval(tickTimer, 250);
 
-  /* ───────── 시작: 주소의 mode / g 값 읽기 ───────── */
-  var started = false;
-  function boot(param){
-    if(started) return;
-    started = true;
-    var p = param || {};
-    BOOT.mode = (p.mode === "teacher") ? "teacher" : "group";
-    BOOT.gid  = String(p.g || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 20);
-    start();
+  /* ─────────── 유틸 ─────────── */
+  function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function fmtMs(ms){ return (ms/1000).toFixed(1) + "초"; }
+  let toastT = null;
+  function toast(msg){
+    const el = $("toast");
+    el.textContent = msg; el.classList.add("on");
+    clearTimeout(toastT);
+    toastT = setTimeout(()=>el.classList.remove("on"), 1900);
   }
-  try{
-    google.script.url.getLocation(function(loc){ boot(loc && loc.parameter); });
-  }catch(err){ boot({}); }
-  setTimeout(function(){ boot({}); }, 2500);   // 주소를 못 읽으면 조별 화면으로
 
-  google.script.run.withSuccessHandler(function(r){
-    if(r && r.webUrl) BOOT.webUrl = r.webUrl;
-  }).withFailureHandler(function(){}).apiBoot();
+  $("limitInput").addEventListener("input", e=>{
+    const v = Number(e.target.value);
+    S.limit = (v >= 5 && v <= 600) ? Math.round(v) : 30;
+  });
 
+  $("startCollect").addEventListener("click", startCollect);
+  $("qInput").addEventListener("keydown", e=>{ if(e.key==="Enter") startCollect(); });
+
+  /* 시작 */
+  renderGroupList();
+  renderPointGrid();
+  renderTray();
 })();
 </script>
 </body>

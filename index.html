@@ -272,6 +272,20 @@
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.01ms!important;transition-duration:.01ms!important}
   }
+
+  /* ── 링크·QR 모달 ── */
+  .qr-sheet{background:var(--paper);color:var(--ink);border-radius:18px;padding:24px;
+    width:min(920px,100%);max-height:90vh;overflow:auto;box-shadow:0 40px 70px -30px #000}
+  .qr-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+  .qr-head h3{font-family:var(--display);font-weight:400;font-size:24px;margin:0}
+  .qr-sub{font-size:13px;color:var(--slate);margin:0 0 18px;line-height:1.6}
+  .qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+  .qr-cell{border:1.5px solid var(--paper-edge);border-radius:14px;padding:14px;text-align:center;background:#fff}
+  .qr-cell .gname{font-family:var(--display);font-weight:400;font-size:19px;margin-bottom:10px;color:var(--ink)}
+  .qimg{width:100%;max-width:180px;margin:0 auto}
+  .qimg svg{width:100%;height:auto;display:block}
+  .qr-link{font-family:var(--mono);font-size:11px;color:var(--slate);word-break:break-all;margin:10px 0 9px;line-height:1.5}
+  .qr-actions{display:flex;gap:8px;justify-content:center}
 </style>
 </head>
 <body>
@@ -288,6 +302,7 @@
         <span id="phaseText">문제 입력</span>
       </div>
       <button class="btn btn-ghost btn-sm" id="goGroup" hidden>조별 화면</button>
+      <button class="btn btn-ghost btn-sm" id="qrBtn">링크·QR</button>
       <button class="btn btn-ghost btn-sm" id="resetAll" title="모든 조 정보·답변·점수를 완전히 지웁니다">모든 기록 지우기</button>
     </div>
   </div>
@@ -430,11 +445,56 @@
   </div>
 </div>
 
+<!-- 링크·QR 모달 -->
+<div class="modal" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+  <div class="qr-sheet">
+    <div class="qr-head">
+      <h3 id="qrTitle">조별 바로가기 · 링크 · QR</h3>
+      <button class="btn btn-ghost btn-sm" id="qrClose" style="color:#16211f;border-color:#e6e2d6">닫기</button>
+    </div>
+    <p class="qr-sub">각 조가 QR을 스캔하거나 링크를 열면 그 조의 답 입력 화면으로 바로 들어갑니다. 답은 연 기기에만 저장되며, 선생님 화면과 실시간으로 연동되지는 않습니다(같은 기기·링크 공유용).</p>
+    <div class="qr-grid" id="qrGrid"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 (function(){
   "use strict";
+/* ── QR 코드 생성기 (byte 모드, v1-10, EC L/M/Q/H) · segno와 바이트 단위로 검증됨 ── */
+var QR=(function(){
+  "use strict";
+  var T={"ecc":{"1":{"L":[[1,26,19]],"M":[[1,26,16]],"Q":[[1,26,13]],"H":[[1,26,9]]},"2":{"L":[[1,44,34]],"M":[[1,44,28]],"Q":[[1,44,22]],"H":[[1,44,16]]},"3":{"L":[[1,70,55]],"M":[[1,70,44]],"Q":[[2,35,17]],"H":[[2,35,13]]},"4":{"L":[[1,100,80]],"M":[[2,50,32]],"Q":[[2,50,24]],"H":[[4,25,9]]},"5":{"L":[[1,134,108]],"M":[[2,67,43]],"Q":[[2,33,15],[2,34,16]],"H":[[2,33,11],[2,34,12]]},"6":{"L":[[2,86,68]],"M":[[4,43,27]],"Q":[[4,43,19]],"H":[[4,43,15]]},"7":{"L":[[2,98,78]],"M":[[4,49,31]],"Q":[[2,32,14],[4,33,15]],"H":[[4,39,13],[1,40,14]]},"8":{"L":[[2,121,97]],"M":[[2,60,38],[2,61,39]],"Q":[[4,40,18],[2,41,19]],"H":[[4,40,14],[2,41,15]]},"9":{"L":[[2,146,116]],"M":[[3,58,36],[2,59,37]],"Q":[[4,36,16],[4,37,17]],"H":[[4,36,12],[4,37,13]]},"10":{"L":[[2,86,68],[2,87,69]],"M":[[4,69,43],[1,70,44]],"Q":[[6,43,19],[2,44,20]],"H":[[6,43,15],[2,44,16]]}},"align":{"1":[],"2":[6,18],"3":[6,22],"4":[6,26],"5":[6,30],"6":[6,34],"7":[6,22,38],"8":[6,24,42],"9":[6,26,46],"10":[6,28,50]},"format":[21522,20773,24188,23371,17913,16590,20375,19104,30660,29427,32170,30877,26159,25368,27713,26998,5769,5054,7399,6608,1890,597,3340,2107,13663,12392,16177,14854,9396,8579,11994,11245],"version":{"7":31892,"8":34236,"9":39577,"10":42195}};
+  var ECC=T.ecc,ALIGN=T.align,FORMAT=T.format,VERSION=T.version;
+  var EXP=new Array(256),LOG=new Array(256);
+  (function(){var x=1;for(var i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&0x100)x^=0x11D;}EXP[255]=EXP[0];})();
+  function gmul(a,b){return(a===0||b===0)?0:EXP[(LOG[a]+LOG[b])%255];}
+  function rsGen(n){var g=[1];for(var i=0;i<n;i++){var ng=new Array(g.length+1);for(var t=0;t<ng.length;t++)ng[t]=0;for(var j=0;j<g.length;j++){ng[j]^=g[j];ng[j+1]^=gmul(g[j],EXP[i]);}g=ng;}return g;}
+  function rsEncode(data,n){var gen=rsGen(n),ec=new Array(n);for(var t=0;t<n;t++)ec[t]=0;for(var d=0;d<data.length;d++){var f=data[d]^ec[0];ec.shift();ec.push(0);for(var j=0;j<n;j++)ec[j]^=gmul(gen[j+1],f);}return ec;}
+  var FINDER=[[0,0,0,0,0,0,0,0,0],[0,1,1,1,1,1,1,1,0],[0,1,0,0,0,0,0,1,0],[0,1,0,1,1,1,0,1,0],[0,1,0,1,1,1,0,1,0],[0,1,0,1,1,1,0,1,0],[0,1,0,0,0,0,0,1,0],[0,1,1,1,1,1,1,1,0],[0,0,0,0,0,0,0,0,0]];
+  var ALIGN_PAT=[1,1,1,1,1,1,0,0,0,1,1,0,1,0,1,1,0,0,0,1,1,1,1,1,1];
+  var REMAINDER={1:0,2:7,3:7,4:7,5:7,6:7,7:0,8:0,9:0,10:0};
+  var FMT_OFFSET={M:0,L:8,H:16,Q:24};
+  function totalData(v,l){var s=0,g=ECC[v][l];for(var i=0;i<g.length;i++)s+=g[i][0]*g[i][2];return s;}
+  function chooseVersion(nb,l){for(var v=1;v<=10;v++){var cci=v<=9?8:16;if(4+cci+8*nb<=totalData(v,l)*8)return v;}return -1;}
+  function toBytes(str){var out=[],i,c,u=unescape(encodeURIComponent(str));for(i=0;i<u.length;i++)out.push(u.charCodeAt(i)&0xff);return out;}
+  function buildCw(bytes,v,l){var bits=[];function put(val,len){for(var i=len-1;i>=0;i--)bits.push((val>>i)&1);}var cap=totalData(v,l)*8;put(4,4);put(bytes.length,v<=9?8:16);for(var b=0;b<bytes.length;b++)put(bytes[b],8);var i;for(i=0;i<Math.min(cap-bits.length,4);i++)bits.push(0);var add=8-(bits.length%8);for(i=0;i<add;i++)bits.push(0);var pads=[0xEC,0x11],nPad=Math.floor(cap/8)-Math.floor(bits.length/8);for(i=0;i<nPad;i++)put(pads[i%2],8);var cw=[];for(i=0;i<bits.length;i+=8){var x=0;for(var j=0;j<8;j++)x=(x<<1)|bits[i+j];cw.push(x);}return cw;}
+  function interleave(cw,v,l){var blocks=[],pos=0,g=ECC[v][l],gi,b;for(gi=0;gi<g.length;gi++){var nblk=g[gi][0],ntot=g[gi][1],ndat=g[gi][2];for(b=0;b<nblk;b++){var data=cw.slice(pos,pos+ndat);pos+=ndat;blocks.push({data:data,ec:rsEncode(data,ntot-ndat)});}}var maxD=0,maxE=0,i;for(i=0;i<blocks.length;i++){maxD=Math.max(maxD,blocks[i].data.length);maxE=Math.max(maxE,blocks[i].ec.length);}var out=[];for(i=0;i<maxD;i++)for(b=0;b<blocks.length;b++)if(i<blocks[b].data.length)out.push(blocks[b].data[i]);for(i=0;i<maxE;i++)for(b=0;b<blocks.length;b++)if(i<blocks[b].ec.length)out.push(blocks[b].ec[i]);return out;}
+  function newMatrix(size,reserve){var m=[],i,j;for(i=0;i<size;i++){m[i]=[];for(j=0;j<size;j++)m[i][j]=2;}if(reserve){var ver=(size-17)/4;if(ver>=7){for(i=0;i<6;i++){m[i][size-11]=0;m[i][size-10]=0;m[i][size-9]=0;m[size-11][i]=0;m[size-10][i]=0;m[size-9][i]=0;}}for(i=0;i<9;i++){m[i][8]=0;m[8][i]=0;m[(size-i)%size][8]=0;m[8][(size-i)%size]=0;}}var bit=1;for(i=8;i<size-8;i++){m[i][6]=bit;m[6][i]=bit;bit^=1;}return m;}
+  function addFinders(m,size){var corners=[[0,0],[0,size-8],[size-8,0]],ci;for(ci=0;ci<3;ci++){var i=corners[ci][0],j=corners[ci][1],offset=(i===0)?1:0,sep=(j!==0)?0:1,r,c;for(r=0;r<8;r++){var src=FINDER[offset+r];for(c=0;c<8;c++)m[i+r][j+c]=src[sep+c];}}}
+  function addAlignment(m,size){var ver=(size-17)/4,pos=ALIGN[ver];if(!pos||!pos.length)return;var minp=pos[0],maxp=pos[pos.length-1],xi,yi;for(xi=0;xi<pos.length;xi++)for(yi=0;yi<pos.length;yi++){var x=pos[xi],y=pos[yi];if((x===minp&&y===minp)||(x===minp&&y===maxp)||(x===maxp&&y===minp))continue;var i=x-2,j=y-2,r,c;for(r=0;r<5;r++)for(c=0;c<5;c++)m[i+r][j+c]=ALIGN_PAT[r*5+c];}}
+  function addCodewords(m,bits,size){var idx=0,right,vert,z;for(right=size-1;right>0;right-=2){var r=right;if(r<=6)r-=1;for(vert=0;vert<size;vert++){for(z=0;z<2;z++){var j=r-z,up=((r)&2)===0;if(j<6)up=!up;var i=up?(size-1-vert):vert;if(m[i][j]===2&&idx<bits.length){m[i][j]=bits[idx];idx++;}}}}}
+  var MASKS=[function(i,j){return((i+j)&1)===0;},function(i,j){return(i&1)===0;},function(i,j){return(j%3)===0;},function(i,j){return((i+j)%3)===0;},function(i,j){return(((i>>1)+Math.floor(j/3))&1)===0;},function(i,j){var t=i*j;return(t&1)+(t%3)===0;},function(i,j){var t=i*j;return(((t&1)+(t%3))&1)===0;},function(i,j){return((((i+j)&1)+((i*j)%3))&1)===0;}];
+  function fnMatrix(size){var f=newMatrix(size,true);addFinders(f,size);addAlignment(f,size);f[size-8][8]=1;return f;}
+  function applyMask(m,fm,size,k){var mp=MASKS[k],i,j;for(i=0;i<size;i++)for(j=0;j<size;j++)if(fm[i][j]>1&&mp(i,j))m[i][j]^=1;}
+  function addFormat(m,size,l,k){var fi=FORMAT[FMT_OFFSET[l]+k],vo=0,ho=0,i;for(i=0;i<8;i++){var vbit=(fi>>i)&1,hbit=(fi>>(14-i))&1;if(i===6){vo+=1;ho=1;}m[i+vo][8]=vbit;m[8][i+ho]=hbit;m[8][size-1-i]=vbit;m[size-1-i][8]=hbit;}m[size-8][8]=1;}
+  function addVersion(m,size,v){if(v<7)return;var vi=VERSION[v],i;for(i=0;i<6;i++){var b1=(vi>>(i*3))&1,b2=(vi>>(i*3+1))&1,b3=(vi>>(i*3+2))&1;m[size-11][i]=b1;m[size-10][i]=b2;m[size-9][i]=b3;m[i][size-11]=b1;m[i][size-10]=b2;m[i][size-9]=b3;}}
+  function penalty(m,size){var N3=[1,0,1,1,1,0,1];function find(seq,from){for(var idx=from;idx+7<=size;idx++){var ok=true;for(var t=0;t<7;t++)if(seq[idx+t]!==N3[t]){ok=false;break;}if(ok)return idx;}return -1;}function anyDark(seq,a,b){a=Math.max(a,0);b=Math.min(b,size);for(var i=a;i<b;i++)if(seq[i]!==0)return true;return false;}function n3(seq){var c=0,idx=find(seq,0);while(idx!==-1){var off=idx+7;var ll=!anyDark(seq,idx-4,idx),rl=!anyDark(seq,idx+7,idx+11);if(idx===0||idx===size-7||ll||rl)c+=40;else off=idx+4;idx=find(seq,off);}return c;}var n1=0,n2=0,n3s=0,dark=0,last=null,i,j;for(i=0;i<size;i++){var row=m[i],col=[];for(j=0;j<size;j++)col.push(m[j][i]);var rp=-1,cp=-1,rc=0,cc=0;for(j=0;j<size;j++){dark+=row[j];if(row[j]===rp)rc++;else{if(rc>=5)n1+=rc-2;rc=1;}if(col[j]===cp)cc++;else{if(cc>=5)n1+=cc-2;cc=1;}if(last&&j&&row[j]===rp&&rp===last[j]&&last[j]===last[j-1])n2+=3;rp=row[j];cp=col[j];}if(rc>=5)n1+=rc-2;if(cc>=5)n1+=cc-2;n3s+=n3(row);n3s+=n3(col);last=row;}var pct=dark/(size*size),n4=10*Math.floor(Math.abs(pct*100-50)/5);return n1+n2+n3s+n4;}
+  function matrix(text,level){level=level||"M";var bytes=toBytes(text),v=chooseVersion(bytes.length,level);if(v<0){level="L";v=chooseVersion(bytes.length,level);}if(v<0)throw new Error("QR: data too long");var size=17+4*v;var stream=interleave(buildCw(bytes,v,level),v,level);var bits=[],i;for(i=0;i<stream.length;i++)for(var b=7;b>=0;b--)bits.push((stream[i]>>b)&1);for(i=0;i<REMAINDER[v];i++)bits.push(0);var base=newMatrix(size,true);addFinders(base,size);addAlignment(base,size);addCodewords(base,bits,size);var fm=fnMatrix(size);var best=null,bestP=Infinity,bestK=0,k;for(k=0;k<8;k++){var mm=[];for(i=0;i<size;i++)mm[i]=base[i].slice();applyMask(mm,fm,size,k);var p=penalty(mm,size);if(p<bestP){bestP=p;best=mm;bestK=k;}}addFormat(best,size,level,bestK);addVersion(best,size,v);return{size:size,version:v,level:level,mask:bestK,modules:best};}
+  function svg(text,level,opt){opt=opt||{};var q=matrix(text,level),n=q.size,quiet=(opt.quiet==null?4:opt.quiet),scale=opt.scale||4,full=(n+quiet*2)*scale,dark=opt.dark||"#16211f",light=opt.light||"#ffffff",d="",i,j;for(i=0;i<n;i++)for(j=0;j<n;j++)if(q.modules[i][j]===1){var x=(j+quiet)*scale,y=(i+quiet)*scale;d+="M"+x+" "+y+"h"+scale+"v"+scale+"h"+(-scale)+"z";}return '<svg xmlns="http://www.w3.org/2000/svg" width="'+full+'" height="'+full+'" viewBox="0 0 '+full+' '+full+'" shape-rendering="crispEdges"><rect width="'+full+'" height="'+full+'" fill="'+light+'"/><path d="'+d+'" fill="'+dark+'"/></svg>';}
+  return {matrix:matrix,svg:svg};
+})();
   const $ = id => document.getElementById(id);
 
   /* 기본 배점: 1등 30점, 2등 20점, 3등 10점, 그 아래는 5점 */
@@ -1113,10 +1173,63 @@
   $("startCollect").addEventListener("click", startCollect);
   $("qInput").addEventListener("keydown", e=>{ if(e.key==="Enter") startCollect(); });
 
+  /* ─────────── 링크·QR ─────────── */
+  function baseUrl(){ return location.origin + location.pathname; }
+  function groupLink(name){ return baseUrl() + "#g=" + encodeURIComponent(name); }
+  function openQrModal(){
+    const grid = $("qrGrid"); grid.innerHTML = "";
+    S.groups.forEach(g=>{
+      const link = groupLink(g.name);
+      const cell = document.createElement("div"); cell.className = "qr-cell";
+      cell.innerHTML = '<div class="gname">'+esc(g.name)+'</div>';
+      const img = document.createElement("div"); img.className = "qimg";
+      try{ img.innerHTML = QR.svg(link, "M", {scale:4}); }
+      catch(e){ img.textContent = "QR 생성 실패"; }
+      cell.appendChild(img);
+      const lk = document.createElement("div"); lk.className = "qr-link"; lk.textContent = link;
+      cell.appendChild(lk);
+      const acts = document.createElement("div"); acts.className = "qr-actions";
+      const copy = document.createElement("button");
+      copy.className = "btn btn-ghost btn-sm"; copy.type = "button";
+      copy.style.color = "#16211f"; copy.style.borderColor = "#e6e2d6"; copy.textContent = "링크 복사";
+      copy.addEventListener("click", ()=>{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(link).then(()=>toast(g.name+" 링크를 복사했어요")).catch(()=>toast("복사 실패 — 링크를 길게 눌러 복사하세요"));
+        } else { toast("이 브라우저는 자동 복사를 지원하지 않아요. 링크를 길게 눌러 복사하세요"); }
+      });
+      const open = document.createElement("a");
+      open.className = "btn btn-primary btn-sm"; open.textContent = "열기";
+      open.href = link; open.target = "_blank"; open.rel = "noopener";
+      acts.appendChild(copy); acts.appendChild(open); cell.appendChild(acts);
+      grid.appendChild(cell);
+    });
+    $("qrModal").classList.add("on");
+  }
+  function closeQr(){ $("qrModal").classList.remove("on"); }
+  $("qrBtn").addEventListener("click", openQrModal);
+  $("qrClose").addEventListener("click", closeQr);
+  document.addEventListener("keydown", e=>{ if(e.key === "Escape") closeQr(); });
+
+  /* 링크로 들어온 조원: 해당 조 화면으로 바로 이동 (#g=조이름) */
+  function handleDeepLink(){
+    const m = /^#g=(.+)$/.exec(location.hash || "");
+    if(!m) return;
+    let name;
+    try{ name = decodeURIComponent(m[1]); }catch(e){ name = m[1]; }
+    name = (name || "").trim();
+    if(!name) return;
+    let g = S.groups.find(x=>x.name === name);
+    if(!g){ g = {id:nextId(), name:name, total:0}; S.groups.push(g); }
+    S.view = "group"; S.viewGid = g.id;
+    $("goGroup").hidden = false;
+    show("group"); renderGroupView();
+  }
+
   /* 시작 */
   renderGroupList();
   renderPointGrid();
   renderTray();
+  handleDeepLink();
 })();
 </script>
 </body>

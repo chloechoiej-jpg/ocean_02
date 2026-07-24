@@ -273,6 +273,11 @@
     *{animation-duration:.01ms!important;transition-duration:.01ms!important}
   }
 
+  /* ── 문제 파일 불러오기 ── */
+  .qload{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:-4px 0 16px}
+  .qload .hint{margin:0}
+  .ref-ans{font-family:var(--kr);font-size:14px;color:var(--marigold);margin:6px 0 0;font-weight:600}
+
   /* ── 링크·QR 모달 ── */
   .qr-sheet{background:var(--paper);color:var(--ink);border-radius:18px;padding:24px;
     width:min(920px,100%);max-height:90vh;overflow:auto;box-shadow:0 40px 70px -30px #000}
@@ -374,11 +379,25 @@
             </div>
             <button class="btn btn-primary" id="startCollect">제출 받기 시작</button>
           </div>
+          <div class="qload">
+            <input type="file" id="qFile" accept=".csv,.xlsx,.txt" hidden>
+            <button type="button" class="btn btn-ghost btn-sm" id="qSetBtn">✍️ 세트로 한 번에 입력</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="qFileBtn">📄 문제 파일 불러오기 (CSV·엑셀)</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="qTemplate">양식 내려받기</button>
+            <span class="hint" id="qLoadInfo"></span>
+            <span id="qQueueNav" hidden>
+              <button type="button" class="btn btn-ghost btn-sm" id="qPrev">◀ 이전</button>
+              <span class="hint" id="qQueuePos"></span>
+              <button type="button" class="btn btn-ghost btn-sm" id="qNext">다음 ▶</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="qClearQueue">목록 비우기</button>
+            </span>
+          </div>
         </div>
 
         <div id="qLiveWrap" hidden>
           <p class="eyebrow">question</p>
           <p class="question-live" id="qLive"></p>
+          <p class="ref-ans" id="refAns" hidden></p>
         </div>
 
         <div class="status-strip" id="statusStrip" hidden>
@@ -454,6 +473,21 @@
     </div>
     <p class="qr-sub">각 조가 QR을 스캔하거나 링크를 열면 그 조의 답 입력 화면으로 바로 들어갑니다. 답은 연 기기에만 저장되며, 선생님 화면과 실시간으로 연동되지는 않습니다(같은 기기·링크 공유용).</p>
     <div class="qr-grid" id="qrGrid"></div>
+  </div>
+</div>
+
+<!-- 세트 한 번에 입력 모달 -->
+<div class="modal" id="setModal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="sheet" style="width:min(640px,100%)">
+    <p class="who" id="setTitle" style="font-size:23px">문제 세트 한 번에 입력</p>
+    <p class="q" style="margin-bottom:10px">한 줄에 한 문제씩 적어 주세요. 형식: <b>번호. 문제 / 정답, 복수정답</b><br>(번호는 없어도 되고, 정답은 <b>/</b> 뒤에 <b>쉼표</b>로 여러 개 적을 수 있어요.)</p>
+    <textarea id="setInput" style="min-height:180px;font-family:var(--mono);font-size:15px" placeholder="1. What is the past tense of 'go'? / went&#10;2. '사과'를 영어로? / apple, an apple&#10;3. 삼각형 내각의 합? / 180, 180도&#10;4. 정답 없이 문제만 적어도 됩니다"></textarea>
+    <p class="note" id="setPreview" style="margin:9px 0 4px"></p>
+    <p class="note">정답을 적으면 채점할 때 자동으로 O/X가 표시돼요(선생님이 언제든 바꿀 수 있어요).</p>
+    <div class="acts">
+      <button class="btn btn-ghost btn-sm" id="setCancel" style="color:#16211f;border-color:#e6e2d6">취소</button>
+      <button class="btn btn-primary" id="setSubmit">등록하기</button>
+    </div>
   </div>
 </div>
 
@@ -617,12 +651,18 @@ var QR=(function(){
     $("qEditWrap").hidden = false;
     $("qLiveWrap").hidden = true;
     $("statusStrip").hidden = true;
+    S.answers = [];
     stopTimer();
+    renderQueueUI();
     renderAll();
     setTimeout(()=>$("qInput").focus(), 60);
   }
 
   function startCollect(){
+    // 불러온 문제 목록을 사용 중이면 참고 정답을 잡고 다음 문제로 넘어감
+    const _it = S.queue[S.qIdx];
+    if(_it && $("qInput").value.trim() === _it.q){ S.answers = _it.answers || []; S.qIdx++; }
+    else { S.answers = []; }
     S.question = $("qInput").value.trim();
     S.phase = "collect";
     S.roundLimit = S.limit;
@@ -697,10 +737,21 @@ var QR=(function(){
     renderAll();
   }
 
+  function normAns(s){ return String(s==null?"":s).trim().toLowerCase().replace(/\s+/g," "); }
+  function autoGrade(){
+    if(!S.answers || !S.answers.length) return;   // 정답 키가 없으면 수동 채점
+    const keys = S.answers.map(normAns).filter(Boolean);
+    Object.values(S.subs).forEach(s=>{
+      s.correct = keys.indexOf(normAns(s.text)) >= 0;
+      s.manual = false;
+    });
+  }
+
   function revealAll(){
     S.phase = "reveal";
     S.flipDone = false;
     stopTimer();
+    autoGrade();
     computePoints();
     renderAll();
     // 제출 순서대로 한 장씩 뒤집기
@@ -786,6 +837,11 @@ var QR=(function(){
       }else if(S.phase === "reveal"){
         hint.textContent = "정답 공개됨 · 채점해 주세요";
       }
+    }
+    const ra = $("refAns");
+    if(ra){
+      if(S.phase === "reveal" && S.answers && S.answers.length){ ra.hidden = false; ra.textContent = "정답: " + S.answers.join(", "); }
+      else ra.hidden = true;
     }
   }
 
@@ -1224,6 +1280,212 @@ var QR=(function(){
     $("goGroup").hidden = false;
     show("group"); renderGroupView();
   }
+
+  /* ─────────── 문제 파일 불러오기 (CSV / 엑셀 .xlsx) ─────────── */
+  S.queue = []; S.qIdx = 0; S.answers = [];
+
+  function parseCSV(text){
+    if(text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    const rows = []; let row = [], field = "", inQ = false;
+    for(let i=0;i<text.length;i++){
+      const c = text[i];
+      if(inQ){
+        if(c === '"'){ if(text[i+1] === '"'){ field += '"'; i++; } else inQ = false; }
+        else field += c;
+      }else{
+        if(c === '"') inQ = true;
+        else if(c === ','){ row.push(field); field = ""; }
+        else if(c === '\n'){ row.push(field); rows.push(row); row = []; field = ""; }
+        else if(c === '\r'){ /* skip */ }
+        else field += c;
+      }
+    }
+    if(field !== "" || row.length){ row.push(field); rows.push(row); }
+    return rows;
+  }
+
+  function colIndex(ref){
+    let s = 0;
+    for(let i=0;i<ref.length;i++){ const ch = ref.charCodeAt(i); if(ch>=65 && ch<=90) s = s*26 + (ch-64); else break; }
+    return s - 1;
+  }
+  async function inflateRaw(bytes){
+    const ds = new DecompressionStream("deflate-raw");
+    const stream = new Blob([bytes]).stream().pipeThrough(ds);
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  async function parseXLSX(arrayBuffer){
+    const bytes = new Uint8Array(arrayBuffer);
+    const dv = new DataView(arrayBuffer);
+    let eocd = -1;
+    for(let i=bytes.length-22;i>=0;i--){ if(dv.getUint32(i,true) === 0x06054b50){ eocd = i; break; } }
+    if(eocd < 0) throw new Error("올바른 엑셀(.xlsx) 파일이 아니에요.");
+    const cdCount = dv.getUint16(eocd+10,true);
+    let off = dv.getUint32(eocd+16,true);
+    const entries = {};
+    for(let n=0;n<cdCount;n++){
+      if(dv.getUint32(off,true) !== 0x02014b50) break;
+      const method = dv.getUint16(off+10,true);
+      const compSize = dv.getUint32(off+20,true);
+      const nameLen = dv.getUint16(off+28,true);
+      const extraLen = dv.getUint16(off+30,true);
+      const commentLen = dv.getUint16(off+32,true);
+      const localOff = dv.getUint32(off+42,true);
+      const name = new TextDecoder("utf-8").decode(bytes.subarray(off+46, off+46+nameLen));
+      entries[name] = {method, compSize, localOff};
+      off += 46 + nameLen + extraLen + commentLen;
+    }
+    async function read(name){
+      const e = entries[name]; if(!e) return null;
+      if(dv.getUint32(e.localOff,true) !== 0x04034b50) throw new Error("엑셀 파일이 손상되었어요.");
+      const nl = dv.getUint16(e.localOff+26,true), xl = dv.getUint16(e.localOff+28,true);
+      const start = e.localOff + 30 + nl + xl;
+      const comp = bytes.subarray(start, start + e.compSize);
+      const raw = (e.method === 0) ? comp : await inflateRaw(comp);
+      return new TextDecoder("utf-8").decode(raw);
+    }
+    const shared = [];
+    const ssXml = await read("xl/sharedStrings.xml");
+    if(ssXml){
+      const doc = new DOMParser().parseFromString(ssXml, "application/xml");
+      const sis = doc.getElementsByTagName("si");
+      for(let i=0;i<sis.length;i++){
+        const ts = sis[i].getElementsByTagName("t"); let s = "";
+        for(let j=0;j<ts.length;j++) s += ts[j].textContent;
+        shared.push(s);
+      }
+    }
+    const sheetName = Object.keys(entries)
+      .filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k))
+      .sort((a,b)=> parseInt(a.replace(/\D/g,""),10) - parseInt(b.replace(/\D/g,""),10))[0];
+    if(!sheetName) throw new Error("워크시트를 찾을 수 없어요.");
+    const doc = new DOMParser().parseFromString(await read(sheetName), "application/xml");
+    const rows = []; const rowEls = doc.getElementsByTagName("row");
+    for(let i=0;i<rowEls.length;i++){
+      const cells = rowEls[i].getElementsByTagName("c"); const arr = [];
+      for(let j=0;j<cells.length;j++){
+        const c = cells[j]; const ref = c.getAttribute("r") || ""; let col = ref ? colIndex(ref) : j;
+        if(col < 0) col = j;
+        const t = c.getAttribute("t"); let v = "";
+        if(t === "inlineStr"){ const is = c.getElementsByTagName("t")[0]; v = is ? is.textContent : ""; }
+        else { const ve = c.getElementsByTagName("v")[0]; const raw = ve ? ve.textContent : ""; v = (t === "s") ? (shared[parseInt(raw,10)] || "") : raw; }
+        arr[col] = v;
+      }
+      rows.push(arr);
+    }
+    return rows;
+  }
+
+  function rowsToQueue(rows){
+    const q = []; let start = 0;
+    if(rows.length){
+      const h = ((rows[0][0] != null ? rows[0][0] : "") + "").trim().toLowerCase();
+      if(["문제","question","q","질문","problem"].indexOf(h) >= 0) start = 1;
+    }
+    for(let i=start;i<rows.length;i++){
+      const r = rows[i] || [];
+      const question = ((r[0] != null ? r[0] : "") + "").trim();
+      if(!question) continue;
+      const answers = [];
+      for(let c=1;c<r.length;c++){ const a = ((r[c] != null ? r[c] : "") + "").trim(); if(a) answers.push(a); }
+      q.push({q:question, answers:answers});
+    }
+    return q;
+  }
+
+  /* 텍스트로 세트 한 번에 입력 · "번호. 문제 / 정답, 복수정답" */
+  function parseSetText(text){
+    const out = []; const lines = (text || "").split(/\r?\n/);
+    for(let i=0;i<lines.length;i++){
+      let line = lines[i].trim();
+      if(!line) continue;
+      line = line.replace(/^\s*\d+\s*[.)\]:]\s*/, "");   // 앞의 "1." "1)" 등 제거
+      if(!line) continue;
+      let question = line, answers = [];
+      const slash = line.indexOf("/");
+      if(slash >= 0){
+        question = line.slice(0, slash).trim();
+        const ap = line.slice(slash + 1).trim();
+        if(ap) answers = ap.split(",").map(x=>x.trim()).filter(Boolean);
+      }
+      if(question) out.push({q:question, answers:answers});
+    }
+    return out;
+  }
+
+  async function loadQuestionFile(file){
+    if(!file) return;
+    const name = file.name.toLowerCase();
+    try{
+      let rows;
+      if(name.endsWith(".xlsx")){ rows = await parseXLSX(await file.arrayBuffer()); }
+      else if(name.endsWith(".xls")){ throw new Error("옛 .xls 형식은 지원하지 않아요. 엑셀에서 .xlsx 또는 CSV로 저장해 주세요."); }
+      else { rows = parseCSV(await file.text()); }
+      const q = rowsToQueue(rows);
+      if(!q.length){ toast("문제를 찾지 못했어요. 첫 번째 열에 문제를 넣어 주세요."); return; }
+      S.queue = q; S.qIdx = 0;
+      renderQueueUI();
+      toast("문제 " + q.length + "개를 불러왔어요.");
+    }catch(err){
+      toast(err && err.message ? err.message : "파일을 읽지 못했어요.");
+    }
+  }
+
+  function renderQueueUI(){
+    const info = $("qLoadInfo"), nav = $("qQueueNav");
+    if(!info || !nav) return;
+    if(!S.queue.length){ info.textContent = ""; nav.hidden = true; return; }
+    if(S.qIdx < 0) S.qIdx = 0;
+    const done = S.qIdx >= S.queue.length;
+    nav.hidden = false;
+    info.textContent = "불러온 문제 " + S.queue.length + "개" + (done ? " · 모두 사용함" : "");
+    $("qQueuePos").textContent = done ? ("완료 / " + S.queue.length) : ((S.qIdx + 1) + " / " + S.queue.length);
+    if(!done){ const it = S.queue[S.qIdx]; if(it && !$("qEditWrap").hidden) $("qInput").value = it.q; }
+    $("qPrev").disabled = S.qIdx <= 0;
+    $("qNext").disabled = done || S.qIdx >= S.queue.length - 1;
+  }
+
+  function downloadTemplate(){
+    const rows = [["문제","정답(선택)","복수정답(선택)"],
+      ["What is the past tense of 'go'?","went",""],
+      ["'사과'를 영어로?","apple","an apple"],
+      ["삼각형 내각의 합?","180","180도"]];
+    const csv = rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+    const blob = new Blob(["﻿"+csv], {type:"text/csv;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "문제_양식.csv"; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 1500);
+  }
+
+  /* 세트 한 번에 입력 모달 */
+  function setPreview(){
+    const items = parseSetText($("setInput").value);
+    $("setPreview").textContent = items.length ? ("문제 " + items.length + "개 인식됨") : "인식된 문제가 없어요.";
+  }
+  function openSetModal(){
+    $("setInput").value = S.queue.map((it,i)=>(i+1) + ". " + it.q + (it.answers && it.answers.length ? " / " + it.answers.join(", ") : "")).join("\n");
+    setPreview();
+    $("setModal").classList.add("on");
+    setTimeout(()=>$("setInput").focus(), 50);
+  }
+  function closeSetModal(){ $("setModal").classList.remove("on"); }
+  $("qSetBtn").addEventListener("click", openSetModal);
+  $("setCancel").addEventListener("click", closeSetModal);
+  $("setInput").addEventListener("input", setPreview);
+  $("setSubmit").addEventListener("click", ()=>{
+    const items = parseSetText($("setInput").value);
+    if(!items.length){ toast("문제를 한 줄에 하나씩 적어 주세요."); return; }
+    S.queue = items; S.qIdx = 0; renderQueueUI(); closeSetModal();
+    toast("문제 " + items.length + "개를 등록했어요.");
+  });
+  document.addEventListener("keydown", e=>{ if(e.key === "Escape") closeSetModal(); });
+
+  $("qFileBtn").addEventListener("click", ()=>$("qFile").click());
+  $("qFile").addEventListener("change", e=>{ const f = e.target.files && e.target.files[0]; loadQuestionFile(f); e.target.value = ""; });
+  $("qTemplate").addEventListener("click", downloadTemplate);
+  $("qPrev").addEventListener("click", ()=>{ if(S.qIdx > 0){ S.qIdx--; renderQueueUI(); } });
+  $("qNext").addEventListener("click", ()=>{ if(S.qIdx < S.queue.length - 1){ S.qIdx++; renderQueueUI(); } });
+  $("qClearQueue").addEventListener("click", ()=>{ S.queue = []; S.qIdx = 0; $("qInput").value = ""; renderQueueUI(); toast("불러온 문제 목록을 비웠어요."); });
 
   /* 시작 */
   renderGroupList();

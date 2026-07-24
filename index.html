@@ -337,6 +337,12 @@
           <input type="number" id="limitInput" value="30" min="5" max="600" step="5" style="width:110px;font-family:var(--mono);text-align:center">
           <span class="hint" style="flex:1">시간이 끝나면 카드가 잠기고 더는 제출할 수 없어요.</span>
         </div>
+
+        <label class="field" for="pinInput" style="margin-top:18px">선생님 화면 잠금 비밀번호 (선택)</label>
+        <div class="row" style="gap:9px">
+          <input type="text" id="pinInput" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="비워두면 잠그지 않음" style="width:180px;font-family:var(--mono)">
+          <span class="hint" style="flex:1">학생과 기기를 함께 쓸 때, 조별 화면에서 <b>선생님 화면으로</b> 넘어가려면 이 비밀번호가 필요합니다. 코드에 저장되지 않고 이 수업 중에만 기억돼요.</span>
+        </div>
       </div>
     </div>
   </section>
@@ -450,6 +456,8 @@
     timeUp: false,
     view: "teacher",     // teacher | group
     viewGid: null,
+    teacherPin: "",      // 선생님 화면 잠금(선택) · 코드에 저장하지 않고 이 세션에만 유지
+
     history: [],         // {round, question, rows:[{gid,name,order,text,correct,pts}]}
     t0: 0, tick: null
   };
@@ -917,6 +925,11 @@
     renderGroupView();
   }
   function exitGroupView(){
+    if(S.teacherPin){
+      const entered = prompt("선생님 화면 비밀번호를 입력하세요");
+      if(entered === null) return;                 // 취소 → 조별 화면에 그대로
+      if(entered.trim() !== S.teacherPin){ toast("비밀번호가 틀렸어요."); return; }
+    }
     S.view = "teacher";
     S.viewGid = null;
     show(S.phase === "result" ? "result" : "board");
@@ -1094,6 +1107,8 @@
     const v = Number(e.target.value);
     S.limit = (v >= 5 && v <= 600) ? Math.round(v) : 30;
   });
+
+  $("pinInput").addEventListener("input", e=>{ S.teacherPin = e.target.value.trim(); });
 
   $("startCollect").addEventListener("click", startCollect);
   $("qInput").addEventListener("keydown", e=>{ if(e.key==="Enter") startCollect(); });
